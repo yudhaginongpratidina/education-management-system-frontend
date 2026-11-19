@@ -35,10 +35,12 @@ export function ThemeSettingsView() {
         isDirty,
         isSaving,
         isUploadingLogo,
+        isUploadingFavicon,
         updateTheme,
         updateColors,
         updateLogo,
         uploadLogo,
+        uploadFavicon,
         applyPreset,
         saveTheme,
         resetTheme,
@@ -55,6 +57,7 @@ export function ThemeSettingsView() {
         'BANYAN EMS — Pendidikan Berkualitas Masa Depan 12345',
     );
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const faviconInputRef = useRef<HTMLInputElement>(null);
 
     const filteredFonts = FONT_OPTIONS.filter((f) => {
         const matchesCategory = fontFilter === 'all' || f.category === fontFilter;
@@ -137,6 +140,42 @@ export function ThemeSettingsView() {
         updateLogo({ url: '' });
         if (fileInputRef.current) {
             fileInputRef.current.value = '';
+        }
+    };
+
+    const handleFaviconChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (file.size > 2 * 1024 * 1024) {
+            toast.add({
+                title: 'Ukuran File Terlalu Besar',
+                type: 'error',
+                description: 'Ukuran favicon maksimal adalah 2MB.',
+            });
+            return;
+        }
+
+        const url = await uploadFavicon(file);
+        if (url) {
+            toast.add({
+                title: 'Favicon Berhasil Diunggah',
+                type: 'success',
+                description: 'Favicon baru siap digunakan.',
+            });
+        } else {
+            toast.add({
+                title: 'Gagal Mengunggah Favicon',
+                type: 'error',
+                description: 'Terjadi kesalahan saat mengunggah file favicon ke server.',
+            });
+        }
+    };
+
+    const removeFavicon = () => {
+        updateLogo({ faviconUrl: '' });
+        if (faviconInputRef.current) {
+            faviconInputRef.current.value = '';
         }
     };
 
@@ -882,6 +921,110 @@ export function ThemeSettingsView() {
                                             placeholder="https://domain.com/path-ke-logo.png"
                                             value={logo.url || ''}
                                             onChange={(e) => updateLogo({ url: e.target.value })}
+                                            className="text-xs"
+                                        />
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            {/* Favicon Upload Card */}
+                            <Card className="rounded-sm border-border/70">
+                                <CardHeader className="pb-3">
+                                    <CardTitle className="text-sm font-semibold">
+                                        Favicon Tab Browser
+                                    </CardTitle>
+                                    <CardDescription className="text-xs">
+                                        Unggah ikon favicon situs Anda yang akan muncul di tab
+                                        browser (mendukung ICO, PNG, SVG hingga 2MB).
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    {logo.faviconUrl ? (
+                                        <div className="flex items-center gap-4 p-4 border rounded-sm bg-muted/20">
+                                            <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-sm border bg-white p-1">
+                                                <img
+                                                    src={formatImageUrl(logo.faviconUrl)}
+                                                    alt="Favicon Preview"
+                                                    className="size-full object-contain"
+                                                />
+                                            </div>
+                                            <div className="flex-1 space-y-1">
+                                                <span className="text-xs font-semibold text-foreground block">
+                                                    Favicon Kustom Aktif
+                                                </span>
+                                                <span className="text-[0.6875rem] font-mono text-muted-foreground block truncate max-w-xs">
+                                                    {logo.faviconUrl}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => faviconInputRef.current?.click()}
+                                                    disabled={isUploadingFavicon}
+                                                    className="gap-1.5 text-xs"
+                                                >
+                                                    <Upload className="size-3" />
+                                                    Ganti
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="destructive"
+                                                    size="sm"
+                                                    onClick={removeFavicon}
+                                                    className="gap-1.5 text-xs"
+                                                >
+                                                    <Trash2 className="size-3" />
+                                                    Hapus
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div
+                                            onClick={() => faviconInputRef.current?.click()}
+                                            className="group flex flex-col items-center justify-center border-2 border-dashed border-border/80 p-6 text-center rounded-sm cursor-pointer transition-colors hover:border-primary/60 hover:bg-primary/5"
+                                        >
+                                            <div className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary mb-2 group-hover:scale-105 transition-transform">
+                                                {isUploadingFavicon ? (
+                                                    <Icon
+                                                        icon="line-md:loading-loop"
+                                                        className="size-5 animate-spin"
+                                                    />
+                                                ) : (
+                                                    <Upload className="size-5" />
+                                                )}
+                                            </div>
+                                            <p className="text-sm font-semibold text-foreground">
+                                                {isUploadingFavicon
+                                                    ? 'Sedang mengunggah...'
+                                                    : 'Klik untuk Unggah Favicon'}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground mt-1">
+                                                Format ICO, PNG atau SVG disarankan (Maks 2MB)
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    <input
+                                        ref={faviconInputRef}
+                                        type="file"
+                                        accept="image/x-icon,image/png,image/svg+xml,image/vnd.microsoft.icon"
+                                        onChange={handleFaviconChange}
+                                        className="hidden"
+                                    />
+
+                                    <div className="space-y-1.5 pt-1">
+                                        <span className="text-xs font-semibold text-foreground">
+                                            Atau Masukkan URL Favicon:
+                                        </span>
+                                        <Input
+                                            type="url"
+                                            placeholder="https://domain.com/favicon.ico"
+                                            value={logo.faviconUrl || ''}
+                                            onChange={(e) =>
+                                                updateLogo({ faviconUrl: e.target.value })
+                                            }
                                             className="text-xs"
                                         />
                                     </div>

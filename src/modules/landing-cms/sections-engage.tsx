@@ -46,7 +46,7 @@ export function PricingEditor({
         <div className="animate-fade-in space-y-5">
             <SectionHeader
                 title="Paket & Harga"
-                description="Atur paket belajar, fitur tiap paket, dan info potongan harga."
+                description="Atur headline, paket belajar, fitur tiap paket, dan info potongan harga."
                 action={
                     <AddButton
                         label="Tambah paket"
@@ -70,6 +70,32 @@ export function PricingEditor({
                     />
                 }
             />
+
+            <div className="rounded-sm border border-border/70 bg-card p-4 shadow-card space-y-3">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Headline Paket
+                </p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                    <TextField
+                        label="Badge"
+                        value={value.badge ?? ''}
+                        onChange={(badge) => onChange({ ...value, badge })}
+                        placeholder="Contoh: Paket & Biaya"
+                    />
+                    <TextField
+                        label="Judul"
+                        value={value.title ?? ''}
+                        onChange={(title) => onChange({ ...value, title })}
+                        placeholder="Contoh: Pilihan Paket Belajar Terjangkau"
+                    />
+                    <TextField
+                        label="Subjudul"
+                        value={value.subtitle ?? ''}
+                        onChange={(subtitle) => onChange({ ...value, subtitle })}
+                        placeholder="Biaya transparan tanpa biaya tersembunyi..."
+                    />
+                </div>
+            </div>
 
             <div className="grid gap-3 lg:grid-cols-3">
                 {value.plans.map((plan, index) => (
@@ -371,6 +397,7 @@ export function ArticlesEditor({
                                     date: '',
                                     read: '',
                                     image: '',
+                                    link: '',
                                 },
                                 ...value,
                             ])
@@ -409,7 +436,7 @@ export function ArticlesEditor({
                             value={item.excerpt}
                             onChange={(excerpt) => update(item.id, { excerpt })}
                         />
-                        <div className="grid gap-3 md:grid-cols-2">
+                        <div className="grid gap-3 md:grid-cols-3">
                             <TextField
                                 label="Tanggal"
                                 value={item.date}
@@ -419,6 +446,12 @@ export function ArticlesEditor({
                                 label="Estimasi baca"
                                 value={item.read}
                                 onChange={(read) => update(item.id, { read })}
+                            />
+                            <TextField
+                                label="Link / URL Artikel"
+                                value={item.link ?? ''}
+                                onChange={(link) => update(item.id, { link })}
+                                placeholder="https://... atau /blog/..."
                             />
                         </div>
                         <ImageField
@@ -464,6 +497,31 @@ export function EnrollmentEditor({
                     />
                 }
             />
+            <div className="rounded-sm border border-border/70 bg-card p-4 shadow-card space-y-3">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Headline CTA
+                </p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                    <TextField
+                        label="Badge"
+                        value={value.badge ?? ''}
+                        onChange={(badge) => onChange({ ...value, badge })}
+                        placeholder="Contoh: Pendaftaran Mudah"
+                    />
+                    <TextField
+                        label="Judul"
+                        value={value.title ?? ''}
+                        onChange={(title) => onChange({ ...value, title })}
+                        placeholder="Contoh: 4 Langkah Mudah Bergabung"
+                    />
+                    <TextField
+                        label="Subjudul"
+                        value={value.subtitle ?? ''}
+                        onChange={(subtitle) => onChange({ ...value, subtitle })}
+                        placeholder="Proses cepat, ramah, dan siap membimbing..."
+                    />
+                </div>
+            </div>
             <div className="grid gap-3 sm:grid-cols-3">
                 <TextField
                     label="Nomor WhatsApp (62...)"
@@ -539,7 +597,7 @@ export function FooterEditor({
                                 ...value,
                                 socials: [
                                     ...value.socials,
-                                    { id: uid('soc'), icon: 'mdi:link', href: '#' },
+                                    { id: uid('soc'), icon: 'ri:tiktok-fill', href: '#' },
                                 ],
                             })
                         }
@@ -568,6 +626,11 @@ export function FooterEditor({
                     value={value.phone}
                     onChange={(phone) => onChange({ ...value, phone })}
                 />
+                <TextField
+                    label="Target Anchor Hubungi Kami (cth: #kontak)"
+                    value={value.contactLink ?? '#kontak'}
+                    onChange={(contactLink) => onChange({ ...value, contactLink })}
+                />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -583,7 +646,7 @@ export function FooterEditor({
                         }
                     >
                         <TextField
-                            label="Ikon"
+                            label="Ikon (contoh: ri:tiktok-fill, mdi:instagram)"
                             value={social.icon}
                             onChange={(icon) => updateSocial(social.id, { icon })}
                         />

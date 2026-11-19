@@ -870,14 +870,22 @@ export default function StudentManagementPage() {
                                             {/* Column 1: Student Identity & Avatar */}
                                             <TableCell className="py-3">
                                                 <div className="flex items-start gap-2.5">
-                                                    {/* Avatar Icon */}
-                                                    <div
-                                                        className={`size-9 shrink-0 rounded-full border flex items-center justify-center text-xs font-bold shadow-2xs ${getAvatarColor(
-                                                            student.full_name,
-                                                        )}`}
-                                                    >
-                                                        {getInitials(student.full_name)}
-                                                    </div>
+                                                    {/* Avatar / Photo */}
+                                                    {student.photo ? (
+                                                        <img
+                                                            src={`/storage/${student.photo}`}
+                                                            alt={student.full_name}
+                                                            className="size-9 shrink-0 rounded-full border border-border/60 object-cover shadow-2xs"
+                                                        />
+                                                    ) : (
+                                                        <div
+                                                            className={`size-9 shrink-0 rounded-full border flex items-center justify-center text-xs font-bold shadow-2xs ${getAvatarColor(
+                                                                student.full_name,
+                                                            )}`}
+                                                        >
+                                                            {getInitials(student.full_name)}
+                                                        </div>
+                                                    )}
 
                                                     <div className="space-y-0.5">
                                                         <div className="flex items-center gap-1.5">
@@ -1351,13 +1359,21 @@ export default function StudentManagementPage() {
                             {/* Header Card */}
                             <div className="p-4 rounded-sm border bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div className="flex items-center gap-3">
-                                    <div
-                                        className={`size-12 rounded-full border flex items-center justify-center text-sm font-bold shadow-2xs ${getAvatarColor(
-                                            quickViewStudent.full_name,
-                                        )}`}
-                                    >
-                                        {getInitials(quickViewStudent.full_name)}
-                                    </div>
+                                    {quickViewStudent.photo ? (
+                                        <img
+                                            src={`/storage/${quickViewStudent.photo}`}
+                                            alt={quickViewStudent.full_name}
+                                            className="size-12 rounded-full border border-border/60 object-cover shadow-2xs"
+                                        />
+                                    ) : (
+                                        <div
+                                            className={`size-12 rounded-full border flex items-center justify-center text-sm font-bold shadow-2xs ${getAvatarColor(
+                                                quickViewStudent.full_name,
+                                            )}`}
+                                        >
+                                            {getInitials(quickViewStudent.full_name)}
+                                        </div>
+                                    )}
                                     <div>
                                         <h3 className="text-base font-bold text-foreground">
                                             {quickViewStudent.full_name}

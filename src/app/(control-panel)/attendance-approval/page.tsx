@@ -46,13 +46,33 @@ export default function Page() {
         try {
             const current = await http.get(`/auth/me`);
             const data = current.data.data;
-            const teacher = await http.get(`/teachers?slug=${data.slug}`);
-            const teacher_id = teacher.data.data[0].id;
-            const branch = await http.get(`/teacher-branches/${teacher_id}`);
+            let branchList: any[] = [];
 
-            setMyBranch(branch.data.data);
-            if (branch.data.data.length > 0) {
-                setSelectedBranchId(branch.data.data[0].branch_id.toString());
+            if (data?.slug) {
+                try {
+                    const teacherRes = await http.get(`/teachers?slug=${data.slug}`);
+                    const teacher = teacherRes.data.data?.[0];
+                    if (teacher?.id) {
+                        const branchRes = await http.get(`/teacher-branches/${teacher.id}`);
+                        branchList = branchRes.data.data || [];
+                    }
+                } catch {
+                    // Not a teacher user
+                }
+            }
+
+            if (branchList.length === 0) {
+                const allBranchesRes = await http.get('/branches');
+                const allBranches = allBranchesRes.data.data || [];
+                branchList = allBranches.map((b: any) => ({
+                    branch_id: b.id,
+                    branch_name: b.name,
+                }));
+            }
+
+            setMyBranch(branchList);
+            if (branchList.length > 0) {
+                setSelectedBranchId(branchList[0].branch_id.toString());
             }
         } catch (error) {
             const { message } = parseAxiosError(error);

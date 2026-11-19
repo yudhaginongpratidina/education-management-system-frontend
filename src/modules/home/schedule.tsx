@@ -10,24 +10,34 @@ import {
     TableRow,
 } from '@/components/ui/table';
 
-import { useLandingSection } from './landing-content';
+import { useLandingSection, useIsSectionActive } from './landing-content';
 
 export default function Schedule() {
-    const schedules = useLandingSection('schedule');
+    const isActive = useIsSectionActive('schedule');
+    const raw = useLandingSection('schedule') as any;
+
+    if (!isActive) return null;
+
+    const isObj = raw && typeof raw === 'object' && !Array.isArray(raw);
+    const badge = isObj && raw.badge ? raw.badge : 'Jadwal';
+    const title = isObj && raw.title ? raw.title : 'Pilih waktu yang paling pas';
+    const subtitle =
+        isObj && raw.subtitle
+            ? raw.subtitle
+            : 'Tersedia sesi sore dan akhir pekan. Kelas baru dibuka setiap awal bulan.';
+    const schedules = isObj && Array.isArray(raw.items) ? raw.items : Array.isArray(raw) ? raw : [];
 
     return (
         <section className="bg-muted/40 py-20">
             <div className="container mx-auto px-4">
                 <div className="mx-auto mb-12 max-w-2xl text-center">
                     <span className="text-primary mb-3 inline-block text-sm font-semibold tracking-wide uppercase">
-                        Jadwal
+                        {badge}
                     </span>
                     <h2 className="font-heading text-3xl font-bold tracking-tight md:text-4xl">
-                        Pilih waktu yang paling pas
+                        {title}
                     </h2>
-                    <p className="mt-3 text-muted-foreground">
-                        Tersedia sesi sore dan akhir pekan. Kelas baru dibuka setiap awal bulan.
-                    </p>
+                    {subtitle && <p className="mt-3 text-muted-foreground">{subtitle}</p>}
                 </div>
 
                 <div className="overflow-hidden rounded-sm border border-border/60 bg-card shadow-card">
@@ -42,7 +52,7 @@ export default function Schedule() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {schedules.map((row) => (
+                            {schedules.map((row: any) => (
                                 <TableRow key={row.id ?? row.program}>
                                     <TableCell className="font-medium">{row.program}</TableCell>
                                     <TableCell className="text-muted-foreground">
@@ -65,10 +75,13 @@ export default function Schedule() {
                     </Table>
                 </div>
 
-                <p className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                    <Icon icon="mdi:information-outline" className="text-primary" />
-                    Jadwal dapat menyesuaikan ketersediaan kelas di cabang masing-masing.
-                </p>
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2">
+                        <Icon icon="mdi:information-outline" className="text-primary text-base" />
+                        <span>Siswa privat dapat menentukan jadwal sendiri bersama tutor.</span>
+                    </div>
+                    <span>Semua waktu dalam WIB</span>
+                </div>
             </div>
         </section>
     );

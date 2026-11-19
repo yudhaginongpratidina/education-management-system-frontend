@@ -238,7 +238,7 @@ export default function MySessionAttendance({
                                             onValueChange={(value) =>
                                                 updateAttendance(
                                                     item.student_program_id,
-                                                    value === 'NONE' ? null : value ?? null,
+                                                    value === 'NONE' ? null : (value ?? null),
                                                 )
                                             }
                                             items={[
@@ -253,10 +253,10 @@ export default function MySessionAttendance({
                                             <SelectTrigger className="h-10 text-xs">
                                                 <SelectValue placeholder="— Pilih Kehadiran —">
                                                     {item.attendance_status ? (
-                                                        ATTENDANCE_STATUS_OPTIONS.find(
+                                                        (ATTENDANCE_STATUS_OPTIONS.find(
                                                             (o) =>
                                                                 o.value === item.attendance_status,
-                                                        )?.label ?? item.attendance_status
+                                                        )?.label ?? item.attendance_status)
                                                     ) : (
                                                         <span className="text-muted-foreground font-normal italic">
                                                             Belum Presensi (Kosong)
@@ -319,7 +319,7 @@ export default function MySessionAttendance({
                             <Select
                                 value={notesAttendance || 'NONE'}
                                 onValueChange={(value) =>
-                                    setNotesAttendance(value === 'NONE' ? '' : value ?? '')
+                                    setNotesAttendance(value === 'NONE' ? '' : (value ?? ''))
                                 }
                                 items={[
                                     { value: 'NONE', label: '— Belum Presensi (Kosong) —' },
@@ -329,9 +329,9 @@ export default function MySessionAttendance({
                                 <SelectTrigger className="h-10 text-xs">
                                     <SelectValue placeholder="— Pilih Kehadiran —">
                                         {notesAttendance ? (
-                                            ATTENDANCE_STATUS_OPTIONS.find(
+                                            (ATTENDANCE_STATUS_OPTIONS.find(
                                                 (o) => o.value === notesAttendance,
-                                            )?.label ?? notesAttendance
+                                            )?.label ?? notesAttendance)
                                         ) : (
                                             <span className="text-muted-foreground font-normal italic">
                                                 Belum Presensi (Kosong)

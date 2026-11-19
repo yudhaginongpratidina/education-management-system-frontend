@@ -71,9 +71,44 @@ export type Article = {
     date: string;
     read: string;
     image: string;
+    link?: string;
 };
 export type EnrollmentStep = { id: string; title: string; desc: string };
 export type SocialLink = { id: string; icon: string; href: string };
+
+export type WhyUsItem = { id: string; icon: string; title: string; desc: string };
+export type WhyUsContent = {
+    heading: string;
+    description: string;
+    buttonText: string;
+    buttonHref: string;
+    items: WhyUsItem[];
+};
+
+export type ResultStat = { id: string; value: string; label: string; note: string };
+export type ResultSubject = { id: string; name: string; value: number };
+export type ResultsContent = {
+    badge: string;
+    title: string;
+    note: string;
+    stats: ResultStat[];
+    chartTitle: string;
+    chartSubtitle: string;
+    subjects: ResultSubject[];
+    tipText: string;
+};
+
+export type TrainersContent = {
+    badge: string;
+    title: string;
+    subtitle?: string;
+};
+
+export type SectionHeader = {
+    badge?: string;
+    title?: string;
+    subtitle?: string;
+};
 
 export type LandingContent = {
     hero: {
@@ -82,9 +117,17 @@ export type LandingContent = {
         stats: HeroStat[];
         primaryCta: { label: string; href: string };
         secondaryCta: { label: string; href: string };
+        filterGradient?: {
+            color1: string;
+            opacity1: number;
+            color2: string;
+            opacity2: number;
+            angle: number;
+        };
     };
     trust: TrustItem[];
     features: Feature[];
+    whyUs: WhyUsContent;
     about: {
         badgeYear: string;
         badgeLabel: string;
@@ -94,19 +137,27 @@ export type LandingContent = {
         milestones: Milestone[];
         image?: string;
     };
-    programs: Program[];
-    method: MethodStep[];
-    schedule: ScheduleRow[];
-    facilities: Facility[];
+    programs: any;
+    method: any;
+    schedule: any;
+    results: ResultsContent;
+    facilities: any;
+    trainers: TrainersContent;
     pricing: {
+        badge?: string;
+        title?: string;
+        subtitle?: string;
         plans: PricingPlan[];
         discounts: string[];
     };
-    testimonials: Testimonial[];
-    branches: BranchContent[];
-    faqs: Faq[];
-    articles: Article[];
+    testimonials: any;
+    branches: any;
+    faqs: any;
+    articles: any;
     enrollment: {
+        badge?: string;
+        title?: string;
+        subtitle?: string;
         steps: EnrollmentStep[];
         whatsapp: string;
         phone: string;
@@ -117,6 +168,7 @@ export type LandingContent = {
         address: string;
         phone: string;
         email: string;
+        contactLink?: string;
         socials: SocialLink[];
     };
 };
@@ -151,6 +203,13 @@ export const initialContent: LandingContent = {
         ],
         primaryCta: { label: 'Lihat Program', href: '/course' },
         secondaryCta: { label: 'Konsultasi Gratis', href: '/contact' },
+        filterGradient: {
+            color1: '#0f172a',
+            opacity1: 90,
+            color2: '#1e3a8a',
+            opacity2: 45,
+            angle: 90,
+        },
     },
     trust: [
         {
@@ -188,6 +247,70 @@ export const initialContent: LandingContent = {
             desc: 'Pantau perkembangan belajar melalui laporan berkala.',
         },
     ],
+    whyUs: {
+        heading: 'Kenapa memilih Bimbel Cerdas?',
+        description:
+            'Kami menghadirkan pengalaman belajar yang personal, terukur, dan menyenangkan untuk hasil yang nyata.',
+        buttonText: 'Selengkapnya',
+        buttonHref: '#tentang',
+        items: [
+            {
+                id: 'wu-1',
+                icon: 'mdi:clipboard-text-outline',
+                title: 'Materi Terstruktur',
+                desc: 'Rangkaian materi disusun runtut mulai dari dasar hingga mahir.',
+            },
+            {
+                id: 'wu-2',
+                icon: 'mdi:gem',
+                title: 'Pengajar Berkualitas',
+                desc: 'Tutor diseleksi ketat dan berpengalaman mengajar di bidangnya.',
+            },
+            {
+                id: 'wu-3',
+                icon: 'mdi:inbox-multiple-outline',
+                title: 'Evaluasi Rutin',
+                desc: 'Kuis dan try out berkala untuk mengukur kesiapan siswa.',
+            },
+        ],
+    },
+    results: {
+        badge: 'HASIL BELAJAR',
+        title: 'Progres yang bisa diukur, bukan sekadar janji',
+        note: 'Setiap siswa punya catatan nilai awal dan evaluasi berkala. Angka di bawah ini berasal dari rekap internal evaluasi semester ganjil 2025/2026.',
+        stats: [
+            { id: 'rs-1', value: '87%', label: 'siswa naik ≥ 1,5 poin', note: 'dalam 3 bulan' },
+            {
+                id: 'rs-2',
+                value: '120+',
+                label: 'alumni lolos sekolah / PTN favorit',
+                note: 'tahun 2025',
+            },
+            {
+                id: 'rs-3',
+                value: '96%',
+                label: 'rata-rata kehadiran siswa',
+                note: 'semester ganjil',
+            },
+            { id: 'rs-4', value: '4,9', label: 'dari 5 kepuasan orang tua', note: '1.240 ulasan' },
+        ],
+        chartTitle: 'Rata-rata kenaikan nilai',
+        chartSubtitle: 'Selisih nilai evaluasi awal dan evaluasi ke-3.',
+        subjects: [
+            { id: 'sb-1', name: 'Matematika', value: 18 },
+            { id: 'sb-2', name: 'IPA / Sains', value: 15 },
+            { id: 'sb-3', name: 'Bahasa Inggris', value: 14 },
+            { id: 'sb-4', name: 'Bahasa Indonesia', value: 11 },
+        ],
+        tipText:
+            'Siswa yang mengikuti minimal 80% sesi menunjukkan kenaikan paling konsisten. Karena itu kehadiran menjadi salah satu hal yang kami pantau.',
+    },
+    trainers: {
+        badge: 'TIM PENGAJAR',
+        title: 'Belajar bersama pengajar terbaik',
+        subtitle:
+            'Pengajar ahli dan berdedikasi membimbing setiap siswa dengan sabar dan metode interaktif.',
+    },
     about: {
         badgeYear: '12',
         badgeLabel: 'tahun menemani belajar',
@@ -637,9 +760,10 @@ export const initialContent: LandingContent = {
         address: 'Jl. Sudirman No. 123, Jakarta, Indonesia',
         phone: '(021) 555-0101',
         email: 'halo@bimbelcerdas.id',
+        contactLink: '#kontak',
         socials: [
             { id: 'soc-1', icon: 'mdi:twitter', href: '#' },
-            { id: 'soc-2', icon: 'mdi:facebook', href: '#' },
+            { id: 'soc-2', icon: 'ri:tiktok-fill', href: '#' },
             { id: 'soc-3', icon: 'mdi:instagram', href: '#' },
             { id: 'soc-4', icon: 'mdi:linkedin', href: '#' },
         ],

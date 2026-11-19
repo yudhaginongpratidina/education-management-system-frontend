@@ -8,7 +8,8 @@ import { GraduationCap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface AppLogoProps {
-    size?: 'sm' | 'md' | 'lg' | 'xl';
+    size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+    direction?: 'horizontal' | 'vertical';
     collapsed?: boolean;
     showText?: boolean;
     showSubtitle?: boolean;
@@ -19,6 +20,7 @@ interface AppLogoProps {
 
 export function AppLogo({
     size = 'md',
+    direction = 'horizontal',
     collapsed = false,
     showText = true,
     showSubtitle = true,
@@ -35,7 +37,10 @@ export function AppLogo({
         setImgError(false);
     }, [logo?.url]);
 
-    const isWide = (logo?.aspectRatio === 'wide' || logo?.aspectRatio === 'auto') && !collapsed;
+    const isWide =
+        (logo?.aspectRatio === 'wide' || logo?.aspectRatio === 'auto') &&
+        !collapsed &&
+        direction !== 'vertical';
 
     const sizeClasses = {
         sm: {
@@ -46,24 +51,31 @@ export function AppLogo({
             subtitle: 'text-[0.625rem]',
         },
         md: {
-            container: 'size-9',
-            containerWide: 'h-9 w-auto min-w-9 max-w-[160px]',
+            container: 'size-10',
+            containerWide: 'h-10 w-auto min-w-10 max-w-[170px]',
             icon: 'size-5',
             title: 'text-base font-bold',
             subtitle: 'text-xs',
         },
         lg: {
-            container: 'size-11',
-            containerWide: 'h-11 w-auto min-w-11 max-w-[200px]',
-            icon: 'size-6',
+            container: 'size-14',
+            containerWide: 'h-14 w-auto min-w-14 max-w-[220px]',
+            icon: 'size-7',
             title: 'text-lg font-bold',
             subtitle: 'text-xs',
         },
         xl: {
-            container: 'size-14',
-            containerWide: 'h-14 w-auto min-w-14 max-w-[240px]',
-            icon: 'size-8',
+            container: 'size-20',
+            containerWide: 'h-20 w-auto min-w-20 max-w-[280px]',
+            icon: 'size-10',
             title: 'text-xl font-bold',
+            subtitle: 'text-sm',
+        },
+        '2xl': {
+            container: 'size-24',
+            containerWide: 'h-24 w-auto min-w-24 max-w-[340px]',
+            icon: 'size-12',
+            title: 'text-2xl font-bold',
             subtitle: 'text-sm',
         },
     }[size];
@@ -112,8 +124,16 @@ export function AppLogo({
     const showVisual = displayType !== 'text' || collapsed;
     const showTextContent = !collapsed && showText && displayType !== 'image';
 
+    const isVertical = direction === 'vertical';
+
     return (
-        <div className={cn('flex items-center gap-2.5', className)}>
+        <div
+            className={cn(
+                'flex transition-all',
+                isVertical ? 'flex-col items-center text-center gap-2.5' : 'items-center gap-3',
+                className,
+            )}
+        >
             {/* Visual: Image or Icon */}
             {showVisual &&
                 (hasCustomImage ? (
@@ -176,7 +196,8 @@ export function AppLogo({
             {showTextContent && (
                 <div
                     className={cn(
-                        'grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden',
+                        'grid leading-tight group-data-[collapsible=icon]:hidden',
+                        isVertical ? 'text-center' : 'flex-1 text-left',
                         textClassName,
                     )}
                 >

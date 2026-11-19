@@ -61,6 +61,8 @@ export default function AssetForm({
     );
     const [responsibleName, setResponsibleName] = useState<string>(item?.responsible_name ?? '');
     const [notes, setNotes] = useState<string>(item?.notes ?? '');
+    const [photo, setPhoto] = useState<string>(item?.photo ?? '');
+    const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
     useEffect(() => {
         const load = async () => {
@@ -104,6 +106,7 @@ export default function AssetForm({
             responsible_user_id: responsibleUserId ? Number(responsibleUserId) : null,
             responsible_name: responsibleName || null,
             notes: notes || null,
+            photo: photo || null,
         };
 
         setSubmitting(true);
@@ -330,7 +333,72 @@ export default function AssetForm({
                     placeholder="Catatan tambahan"
                 />
             </Field>
-            <Button className="h-10" onClick={onSubmit} disabled={submitting}>
+            <Field>
+                <FieldLabel htmlFor="asset_photo">Foto Aset</FieldLabel>
+                <div className="flex items-center gap-4">
+                    {photo ? (
+                        <div className="relative size-16 shrink-0 overflow-hidden rounded-sm border border-border/70 bg-muted">
+                            <img
+                                src={`/storage/${photo}`}
+                                alt="Foto Aset"
+                                className="size-full object-cover"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setPhoto('')}
+                                className="absolute top-0 right-0 bg-destructive text-white p-0.5 rounded-bl-sm text-xs"
+                                title="Hapus foto"
+                            >
+                                ×
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="flex size-16 shrink-0 items-center justify-center rounded-sm border border-dashed border-border/80 bg-muted/40 text-muted-foreground text-xs text-center p-1">
+                            Belum ada foto
+                        </div>
+                    )}
+                    <div className="flex-1 space-y-1">
+                        <Input
+                            id="asset_photo"
+                            type="file"
+                            accept="image/*"
+                            className="h-10 text-xs"
+                            disabled={uploadingPhoto}
+                            onChange={async (e) => {
+                                const selected = e.target.files?.[0];
+                                if (!selected) return;
+                                setUploadingPhoto(true);
+                                try {
+                                    const formData = new FormData();
+                                    formData.append('file', selected);
+                                    const res = await http.post('/storage', formData, {
+                                        headers: { 'Content-Type': 'multipart/form-data' },
+                                    });
+                                    setPhoto(res.data.data.slug);
+                                    toast.add({
+                                        title: 'Sukses',
+                                        type: 'success',
+                                        description: 'Foto aset berhasil diunggah',
+                                    });
+                                } catch (err) {
+                                    const { message } = parseAxiosError(err);
+                                    toast.add({
+                                        title: 'Gagal unggah foto',
+                                        type: 'error',
+                                        description: message,
+                                    });
+                                } finally {
+                                    setUploadingPhoto(false);
+                                }
+                            }}
+                        />
+                        <p className="text-[0.6875rem] text-muted-foreground">
+                            Format JPG, PNG, WEBP maks 5MB.
+                        </p>
+                    </div>
+                </div>
+            </Field>
+            <Button className="h-10" onClick={onSubmit} disabled={submitting || uploadingPhoto}>
                 {submitting ? 'Menyimpan...' : type === 'create' ? 'Simpan Aset' : 'Update Aset'}
             </Button>
         </FieldGroup>

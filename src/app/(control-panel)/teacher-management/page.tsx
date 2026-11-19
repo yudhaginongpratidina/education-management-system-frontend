@@ -3,6 +3,7 @@
 // dependencies
 import { Icon } from '@iconify/react';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 
 // utils
 import { http } from '@/lib/http';
@@ -242,115 +243,19 @@ export default function Page() {
                                 <TableCell className="font-medium capitalize hidden md:table-cell">
                                     {teacher.phone_number}
                                 </TableCell>
-                                <TableCell className="flex gap-2">
-                                    <Dialog
-                                        open={openEditId === teacher.id}
-                                        onOpenChange={(open) =>
-                                            setOpenEditId(open ? teacher.id : null)
+                                <TableCell className="flex items-center gap-2">
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        className="h-10 gap-1.5"
+                                        nativeButton={false}
+                                        render={
+                                            <Link href={`/teacher-management/${teacher.slug}`} />
                                         }
                                     >
-                                        <DialogTrigger
-                                            render={
-                                                <Button
-                                                    size="icon"
-                                                    variant="outline"
-                                                    className="h-10"
-                                                >
-                                                    <Icon icon="mingcute:edit-line" />
-                                                </Button>
-                                            }
-                                        />
-                                        <DialogContent>
-                                            <DialogHeader>
-                                                <DialogTitle>FORM EDIT GURU</DialogTitle>
-                                                <DialogDescription>
-                                                    Ini adalah form edit guru
-                                                </DialogDescription>
-                                            </DialogHeader>
-                                            <TeacherForm
-                                                type="update"
-                                                slug={teacher.slug}
-                                                onSuccess={handleSuccess}
-                                            />
-                                        </DialogContent>
-                                    </Dialog>
-                                    <Dialog
-                                        open={openAvailabilityId === teacher.id}
-                                        onOpenChange={(open) =>
-                                            setOpenAvailabilityId(open ? teacher.id : null)
-                                        }
-                                    >
-                                        <DialogTrigger
-                                            render={
-                                                <Button
-                                                    size="icon"
-                                                    variant="outline"
-                                                    className="h-10"
-                                                >
-                                                    <Icon icon="akar-icons:calendar" />
-                                                </Button>
-                                            }
-                                        />
-                                        <DialogContent>
-                                            <DialogHeader>
-                                                <DialogTitle>FORM KETERSEDIAAN GURU</DialogTitle>
-                                                <DialogDescription>
-                                                    Guru tersedia pada hari
-                                                </DialogDescription>
-                                            </DialogHeader>
-                                            <TeacherAvailabilityForm
-                                                teacherId={teacher.id}
-                                                onSuccess={handleSuccess}
-                                            />
-                                        </DialogContent>
-                                    </Dialog>
-                                    <Dialog>
-                                        <DialogTrigger
-                                            render={
-                                                <Button
-                                                    size="icon"
-                                                    variant="outline"
-                                                    className="h-10"
-                                                >
-                                                    <Icon icon="healthicons:i-training-class-outline-24px" />
-                                                </Button>
-                                            }
-                                        />
-                                        <DialogContent>
-                                            <DialogHeader>
-                                                <DialogTitle>PROGRAM YANG DIAMPU</DialogTitle>
-                                                <DialogDescription>
-                                                    Ini adalah form edit program guru
-                                                </DialogDescription>
-                                            </DialogHeader>
-                                            <TeacherProgramForm teacherId={teacher.id} />
-                                        </DialogContent>
-                                    </Dialog>
-                                    <Dialog>
-                                        <DialogTrigger
-                                            render={
-                                                <Button
-                                                    size="icon"
-                                                    variant="outline"
-                                                    className="h-10"
-                                                >
-                                                    <Icon icon="at-icons:location" />
-                                                </Button>
-                                            }
-                                        />
-                                        <DialogContent>
-                                            <DialogHeader>
-                                                <DialogTitle>PENEMPATAN</DialogTitle>
-                                                <DialogDescription>
-                                                    Ini adalah form penempatan guru
-                                                </DialogDescription>
-                                            </DialogHeader>
-                                            <TeacherBranchForm
-                                                teacherId={teacher.id}
-                                                onSuccess={() => {}}
-                                            />
-                                        </DialogContent>
-                                    </Dialog>
+                                        <Icon icon="mingcute:edit-line" className="text-base" />
+                                        <span>Edit</span>
+                                    </Button>
                                     <AlertDialog>
                                         <AlertDialogTrigger
                                             render={

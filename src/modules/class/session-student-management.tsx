@@ -512,7 +512,7 @@ export default function SessionStudentManagement({
                                     value={newStudentAttendance || 'NONE'}
                                     onValueChange={(value) =>
                                         setNewStudentAttendance(
-                                            value === 'NONE' ? '' : value ?? '',
+                                            value === 'NONE' ? '' : (value ?? ''),
                                         )
                                     }
                                     items={[
@@ -523,9 +523,9 @@ export default function SessionStudentManagement({
                                     <SelectTrigger className="h-9 text-xs flex-1">
                                         <SelectValue placeholder="— Pilih status (default kosong) —">
                                             {newStudentAttendance ? (
-                                                ATTENDANCE_STATUS_OPTIONS.find(
+                                                (ATTENDANCE_STATUS_OPTIONS.find(
                                                     (o) => o.value === newStudentAttendance,
-                                                )?.label ?? newStudentAttendance
+                                                )?.label ?? newStudentAttendance)
                                             ) : (
                                                 <span className="text-muted-foreground font-normal italic">
                                                     Belum Ditentukan (Kosong)
@@ -805,7 +805,7 @@ export default function SessionStudentManagement({
                                                         onValueChange={(val) =>
                                                             handleStatusDraftChange(
                                                                 item.student_program_id,
-                                                                val === 'NONE' ? '' : val ?? '',
+                                                                val === 'NONE' ? '' : (val ?? ''),
                                                             )
                                                         }
                                                         items={[
@@ -835,11 +835,11 @@ export default function SessionStudentManagement({
                                                         >
                                                             <SelectValue placeholder="— Pilih Kehadiran —">
                                                                 {currentStatus ? (
-                                                                    ATTENDANCE_STATUS_OPTIONS.find(
+                                                                    (ATTENDANCE_STATUS_OPTIONS.find(
                                                                         (o) =>
                                                                             o.value ===
                                                                             currentStatus,
-                                                                    )?.label ?? currentStatus
+                                                                    )?.label ?? currentStatus)
                                                                 ) : (
                                                                     <span className="text-muted-foreground font-normal italic">
                                                                         Belum Presensi (Kosong)
@@ -867,15 +867,15 @@ export default function SessionStudentManagement({
                                                                                     'PRESENT'
                                                                                         ? 'bg-emerald-500'
                                                                                         : option.value ===
-                                                                                              'PERMISSION'
+                                                                                            'PERMISSION'
                                                                                           ? 'bg-blue-500'
                                                                                           : option.value ===
-                                                                                                'SICK'
+                                                                                              'SICK'
                                                                                             ? 'bg-amber-500'
                                                                                             : option.value ===
-                                                                                                  'ABSENT'
-                                                                                                ? 'bg-rose-500'
-                                                                                                : 'bg-muted-foreground'
+                                                                                                'ABSENT'
+                                                                                              ? 'bg-rose-500'
+                                                                                              : 'bg-muted-foreground'
                                                                                 }`}
                                                                             />
                                                                             {option.label}
@@ -1093,7 +1093,7 @@ export default function SessionStudentManagement({
                             <Select
                                 value={notesAttendance || 'NONE'}
                                 onValueChange={(value) =>
-                                    setNotesAttendance(value === 'NONE' ? '' : value ?? '')
+                                    setNotesAttendance(value === 'NONE' ? '' : (value ?? ''))
                                 }
                                 items={[
                                     { value: 'NONE', label: '— Belum Presensi (Kosong) —' },
@@ -1103,9 +1103,9 @@ export default function SessionStudentManagement({
                                 <SelectTrigger className="h-9 text-xs">
                                     <SelectValue placeholder="— Pilih Kehadiran —">
                                         {notesAttendance ? (
-                                            ATTENDANCE_STATUS_OPTIONS.find(
+                                            (ATTENDANCE_STATUS_OPTIONS.find(
                                                 (o) => o.value === notesAttendance,
-                                            )?.label ?? notesAttendance
+                                            )?.label ?? notesAttendance)
                                         ) : (
                                             <span className="text-muted-foreground font-normal italic">
                                                 Belum Presensi (Kosong)

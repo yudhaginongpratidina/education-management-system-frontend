@@ -79,10 +79,36 @@ export default function AttendancePage() {
         try {
             const current = await http.get(`/auth/me`);
             const data = current.data.data;
-            const teacher = await http.get(`/teachers?slug=${data.slug}`);
+            let branchList: any[] = [];
 
-            const res = await http.get(`/teacher-branches/${teacher.data.data[0].id}`);
-            setAssignedBranches(res.data.data);
+            if (data?.slug) {
+                try {
+                    const teacher = await http.get(`/teachers?slug=${data.slug}`);
+                    const teacherId = teacher.data.data?.[0]?.id;
+                    if (teacherId) {
+                        const res = await http.get(`/teacher-branches/${teacherId}`);
+                        branchList = res.data.data || [];
+                    }
+                } catch {
+                    // Not a teacher user
+                }
+            }
+
+            if (branchList.length === 0) {
+                const res = await http.get('/branches');
+                branchList = (res.data.data || []).map((b: any) => ({
+                    branch_id: b.id,
+                    branch_name: b.name,
+                    latitude: b.latitude,
+                    longitude: b.longitude,
+                    radius: b.radius || 100,
+                }));
+            }
+
+            setAssignedBranches(branchList);
+            if (branchList.length > 0) {
+                setSelectedBranchId((prev) => prev || branchList[0].branch_id.toString());
+            }
         } catch (e) {
             console.error('Failed to fetch branches', e);
         }
@@ -93,31 +119,38 @@ export default function AttendancePage() {
             setNoAttendanceMessage(null);
             const current = await http.get(`/auth/me`);
             const data = current.data.data;
-            const teacher = await http.get(`/teachers?slug=${data.slug}`);
-            const teacher_id = teacher.data.data[0].id;
-            console.log('teacher_id', teacher_id);
-            const res = await http.get(`/teacher-attendances?teacher_id=${teacher_id}`);
-            console.log('res', res);
+
+            let teacherId: number | null = null;
+            if (data?.slug) {
+                try {
+                    const teacher = await http.get(`/teachers?slug=${data.slug}`);
+                    teacherId = teacher.data.data?.[0]?.id ?? null;
+                } catch {
+                    teacherId = null;
+                }
+            }
+
+            if (!teacherId) {
+                setNoAttendanceMessage(
+                    'Akun Anda adalah Administrator/Staff. Absensi masuk/pulang mandiri dikhususkan untuk akun Pengajar/Guru.',
+                );
+                setTodayRecord(null);
+                return;
+            }
+
+            const res = await http.get(`/teacher-attendances?teacher_id=${teacherId}`);
             const dataList = Array.isArray(res.data) ? res.data : res.data.data || [];
-            console.log('dataList:', dataList);
 
             const now = new Date();
             const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-            console.log('dateStr:', dateStr);
 
             // Filter all records for today
             const todayRecords = dataList.filter((d: any) => {
-                // Gunakan attendance_date jika ada, karena itu merepresentasikan tanggal absen yang benar
                 const dateToCompare = d.attendance_date;
-
                 if (!dateToCompare) return false;
-
-                // Ambil bagian YYYY-MM-DD dari string ISO (karena backend mengirim 2026-09-11T00:00:00.000Z)
                 const recordDate = dateToCompare.split('T')[0];
-
                 return recordDate === dateStr;
             });
-            console.log('todayRecords:', todayRecords);
 
             setTodayRecord(todayRecords.length > 0 ? todayRecords : null);
             setNoAttendanceMessage(null); // Reset message

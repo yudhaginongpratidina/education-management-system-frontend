@@ -2,10 +2,13 @@
 
 import { Icon } from '@iconify/react';
 
-import { useLandingSection } from './landing-content';
+import { useLandingSection, useIsSectionActive } from './landing-content';
 
 export default function FeaturesOverview() {
+    const isActive = useIsSectionActive('features');
     const features = useLandingSection('features');
+
+    if (!isActive) return null;
 
     return (
         <section className="bg-background py-20">

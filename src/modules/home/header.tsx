@@ -3,44 +3,45 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
 import { AppLogo } from '@/components/app-logo';
-
-const navItems = [
-    { href: '/', label: 'Beranda' },
-    { href: '/about', label: 'Tentang' },
-    { href: '/course', label: 'Program' },
-    { href: '/trainers', label: 'Pengajar' },
-    { href: '/contact', label: 'Kontak' },
-];
+import { useLandingSection } from './landing-content';
 
 export default function Header() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const pathname = usePathname();
+    const footer = useLandingSection('footer');
+
+    const contactHref = (footer as any)?.contactLink || '#kontak';
+
+    const navItems = [
+        { href: '/', label: 'Beranda' },
+        { href: '#tentang', label: 'Tentang' },
+        { href: '#program', label: 'Program' },
+        { href: '#pengajar', label: 'Pengajar' },
+        { href: contactHref, label: 'Kontak' },
+    ];
 
     return (
         <header className="glass sticky top-0 z-50 border-b border-border/60">
             <div className="container mx-auto flex items-center justify-between px-4 py-3">
-                <Link href="/" className="flex items-center gap-2.5">
-                    <AppLogo size="md" />
+                {/* Logo Area - Enlarged */}
+                <Link href="/" className="flex items-center gap-3 py-1">
+                    <AppLogo size="lg" className="scale-105 origin-left" />
                 </Link>
 
-                {/* Desktop Nav */}
-                <nav className="hidden items-center gap-1 md:flex">
+                {/* Desktop Nav - Shifted to Right, Masuk & Daftar Sekarang removed */}
+                <nav className="hidden items-center gap-1.5 md:flex ml-auto">
                     {navItems.map((item) => {
-                        const active =
-                            item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+                        const isInternalAnchor = item.href.startsWith('#');
                         return (
                             <Link
-                                key={item.href}
+                                key={item.label}
                                 href={item.href}
                                 className={cn(
-                                    'rounded-sm px-3 py-2 text-sm font-medium transition-colors',
-                                    active
-                                        ? 'bg-accent text-accent-foreground'
-                                        : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+                                    'rounded-sm px-3.5 py-2 text-sm font-medium transition-colors',
+                                    'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
                                 )}
                             >
                                 {item.label}
@@ -48,20 +49,6 @@ export default function Header() {
                         );
                     })}
                 </nav>
-
-                <div className="hidden items-center gap-2 md:flex">
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        nativeButton={false}
-                        render={<Link href="/login" />}
-                    >
-                        Masuk
-                    </Button>
-                    <Button size="sm" nativeButton={false} render={<Link href="/contact" />}>
-                        Daftar Sekarang
-                    </Button>
-                </div>
 
                 {/* Mobile Toggle */}
                 <button
@@ -79,7 +66,7 @@ export default function Header() {
                     <div className="flex flex-col gap-1">
                         {navItems.map((item) => (
                             <Link
-                                key={item.href}
+                                key={item.label}
                                 href={item.href}
                                 className="rounded-sm px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
                                 onClick={() => setIsMenuOpen(false)}
@@ -87,20 +74,6 @@ export default function Header() {
                                 {item.label}
                             </Link>
                         ))}
-                        <Button
-                            className="mt-2"
-                            nativeButton={false}
-                            render={<Link href="/contact" />}
-                        >
-                            Daftar Sekarang
-                        </Button>
-                        <Button
-                            variant="outline"
-                            nativeButton={false}
-                            render={<Link href="/login" />}
-                        >
-                            Masuk
-                        </Button>
                     </div>
                 </nav>
             )}

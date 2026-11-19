@@ -6,9 +6,26 @@ import { ArrowRight, PlayCircle, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatImageUrl } from '@/lib/image-url';
 
-import { useLandingSection } from './landing-content';
+import { useLandingSection, useIsSectionActive } from './landing-content';
+
+function hexToRgba(hex?: string, opacity: number = 80): string {
+    if (!hex) return `rgba(15, 23, 42, ${opacity > 1 ? opacity / 100 : opacity})`;
+    let clean = hex.replace('#', '');
+    if (clean.length === 3) {
+        clean = clean
+            .split('')
+            .map((c) => c + c)
+            .join('');
+    }
+    const r = parseInt(clean.substring(0, 2), 16) || 0;
+    const g = parseInt(clean.substring(2, 4), 16) || 0;
+    const b = parseInt(clean.substring(4, 6), 16) || 0;
+    const alpha = typeof opacity === 'number' ? (opacity > 1 ? opacity / 100 : opacity) : 0.8;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
 
 export default function Hero() {
+    const isActive = useIsSectionActive('hero');
     const hero = useLandingSection('hero');
     const slides = hero.slides.map((item) => ({
         title: item.title,
@@ -28,21 +45,38 @@ export default function Hero() {
 
     const slide = slides[current] ?? slides[0] ?? { title: '', desc: '', img: '' };
 
+    const filterGradient = (hero as any).filterGradient ?? {
+        color1: '#0f172a',
+        opacity1: 90,
+        color2: '#1e3a8a',
+        opacity2: 45,
+        angle: 90,
+    };
+
+    if (!isActive) return null;
+
+    const gradientStyle = {
+        background: `linear-gradient(${filterGradient.angle ?? 90}deg, ${hexToRgba(
+            filterGradient.color1,
+            filterGradient.opacity1 ?? 90,
+        )}, ${hexToRgba(filterGradient.color2, filterGradient.opacity2 ?? 45)})`,
+    };
+
     return (
-        <section className="relative flex min-h-[88vh] items-center overflow-hidden bg-slate-950 text-white">
+        <section className="relative flex min-h-[85vh] items-center overflow-hidden bg-slate-950 text-white">
             {slides.map((s, i) => (
                 <div
                     key={i}
                     className={`absolute inset-0 transition-opacity duration-1000 ${i === current ? 'opacity-100' : 'opacity-0'}`}
                 >
-                    <img src={s.img} alt="" className="h-full w-full object-cover opacity-25" />
+                    <img src={s.img} alt="" className="h-full w-full object-cover opacity-30" />
                 </div>
             ))}
-            <div className="from-slate-950 via-slate-950/80 absolute inset-0 bg-gradient-to-r to-transparent" />
-            <div className="from-primary/30 absolute inset-0 bg-gradient-to-t via-transparent to-transparent" />
+            {/* Custom Adjustable Gradient Overlay */}
+            <div className="absolute inset-0 pointer-events-none" style={gradientStyle} />
 
-            <div className="container relative z-10 mx-auto grid items-center gap-12 px-4 py-20 lg:grid-cols-2">
-                <div key={current} className="animate-fade-up max-w-2xl">
+            <div className="container relative z-10 mx-auto px-4 py-20">
+                <div key={current} className="animate-fade-up max-w-3xl">
                     <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-sm font-medium backdrop-blur">
                         <Sparkles className="size-4" />
                         {hero.badge}
@@ -50,7 +84,7 @@ export default function Hero() {
                     <h1 className="mt-6 font-heading text-4xl leading-[1.1] font-extrabold tracking-tight md:text-6xl">
                         {slide.title}
                     </h1>
-                    <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+                    <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">
                         {slide.desc}
                     </p>
                     <div className="mt-9 flex flex-wrap gap-3">
@@ -81,40 +115,6 @@ export default function Hero() {
                                 <p className="text-sm text-slate-400">{stat.label}</p>
                             </div>
                         ))}
-                    </div>
-                </div>
-
-                <div className="relative hidden lg:block">
-                    <div className="animate-float relative mx-auto w-full max-w-md rounded-sm border border-white/15 bg-white/10 p-6 shadow-2xl backdrop-blur-xl">
-                        <div className="flex items-center gap-3">
-                            <span className="flex size-11 items-center justify-center rounded-sm bg-brand-gradient">
-                                <Sparkles className="size-5" />
-                            </span>
-                            <div>
-                                <p className="font-heading font-semibold">Progres belajar</p>
-                                <p className="text-sm text-slate-300">Minggu ini</p>
-                            </div>
-                        </div>
-                        <div className="mt-6 space-y-4">
-                            {[
-                                { label: 'Matematika', value: 92 },
-                                { label: 'Bahasa Inggris', value: 85 },
-                                { label: 'IPA', value: 78 },
-                            ].map((item) => (
-                                <div key={item.label}>
-                                    <div className="mb-1.5 flex items-center justify-between text-sm">
-                                        <span>{item.label}</span>
-                                        <span className="text-slate-300">{item.value}%</span>
-                                    </div>
-                                    <div className="h-2 overflow-hidden rounded-full bg-white/15">
-                                        <div
-                                            className="bg-brand-gradient h-full rounded-full"
-                                            style={{ width: `${item.value}%` }}
-                                        />
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
                     </div>
                 </div>
             </div>

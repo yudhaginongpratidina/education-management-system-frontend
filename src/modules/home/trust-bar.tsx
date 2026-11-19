@@ -2,10 +2,13 @@
 
 import { Icon } from '@iconify/react';
 
-import { useLandingSection } from './landing-content';
+import { useLandingSection, useIsSectionActive } from './landing-content';
 
 export default function TrustBar() {
+    const isActive = useIsSectionActive('trust');
     const items = useLandingSection('trust');
+
+    if (!isActive) return null;
 
     return (
         <section className="border-b border-border/60 bg-muted/50">

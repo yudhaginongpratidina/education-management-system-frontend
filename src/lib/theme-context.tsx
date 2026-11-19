@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { http } from '@/lib/http';
 import { getFontConfig } from '@/lib/font-config';
+import { formatImageUrl } from '@/lib/image-url';
 
 export interface ThemeColors {
     primary: string;
@@ -28,6 +29,7 @@ export interface ThemeColors {
 export interface ThemeLogo {
     url?: string;
     darkUrl?: string;
+    faviconUrl?: string;
     text?: string;
     subtitle?: string;
     type?: 'image' | 'text' | 'image_text' | 'icon';
@@ -71,6 +73,7 @@ export interface ThemePreset {
 export const DEFAULT_LOGO: ThemeLogo = {
     url: '',
     darkUrl: '',
+    faviconUrl: '',
     text: 'BANYAN',
     subtitle: 'Bimbel Management',
     type: 'image_text',
@@ -376,10 +379,12 @@ interface CustomThemeContextType {
     isLoading: boolean;
     isSaving: boolean;
     isUploadingLogo: boolean;
+    isUploadingFavicon: boolean;
     updateTheme: (newTheme: Partial<AppThemeConfig>) => void;
     updateColors: (colors: Partial<ThemeColors>) => void;
     updateLogo: (logo: Partial<ThemeLogo>) => void;
     uploadLogo: (file: File) => Promise<string | null>;
+    uploadFavicon: (file: File) => Promise<string | null>;
     applyPreset: (presetId: string) => void;
     saveTheme: () => Promise<boolean>;
     resetTheme: () => Promise<boolean>;
@@ -486,6 +491,18 @@ function applyThemeToDocument(theme: AppThemeConfig) {
     // Button style class on root
     root.dataset.buttonStyle = theme.buttonStyle || 'gradient';
     root.dataset.shadowStyle = theme.shadowStyle || 'soft';
+
+    // Apply Favicon
+    if (theme.logo?.faviconUrl) {
+        const fullFaviconUrl = formatImageUrl(theme.logo.faviconUrl);
+        let link: HTMLLinkElement | null = document.querySelector("link[rel*='icon']");
+        if (!link) {
+            link = document.createElement('link');
+            link.rel = 'shortcut icon';
+            document.head.appendChild(link);
+        }
+        link.href = fullFaviconUrl;
+    }
 }
 
 export function CustomThemeProvider({ children }: { children: React.ReactNode }) {
@@ -494,6 +511,7 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+    const [isUploadingFavicon, setIsUploadingFavicon] = useState(false);
     const [isDirty, setIsDirty] = useState(false);
 
     // Initial load: read cache first to prevent flash, then fetch from API
@@ -627,6 +645,37 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
         [updateLogo],
     );
 
+    const uploadFavicon = useCallback(
+        async (file: File): Promise<string | null> => {
+            setIsUploadingFavicon(true);
+            try {
+                const formData = new FormData();
+                formData.append('favicon', file);
+                formData.append('image', file);
+                formData.append('file', file);
+
+                const response = await http.post('/theme/upload-favicon', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
+                });
+
+                if (response.data?.success && response.data?.data?.url) {
+                    const url = response.data.data.url as string;
+                    updateLogo({ faviconUrl: url });
+                    return url;
+                }
+                return null;
+            } catch (error) {
+                console.error('Failed to upload favicon:', error);
+                return null;
+            } finally {
+                setIsUploadingFavicon(false);
+            }
+        },
+        [updateLogo],
+    );
+
     const applyPreset = useCallback((presetId: string) => {
         const found = THEME_PRESETS.find((p) => p.id === presetId);
         if (found) {
@@ -703,10 +752,12 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
                 isLoading,
                 isSaving,
                 isUploadingLogo,
+                isUploadingFavicon,
                 updateTheme,
                 updateColors,
                 updateLogo,
                 uploadLogo,
+                uploadFavicon,
                 applyPreset,
                 saveTheme,
                 resetTheme,

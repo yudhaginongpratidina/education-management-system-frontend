@@ -33,6 +33,7 @@ const formSchema = z.object({
     guardian_phone_number: z.string().optional(),
     instagram: z.string().optional(),
     information_source: z.string().optional(),
+    photo: z.string().optional(),
     photos_of_children_may_be_posted: z.boolean(),
 });
 
@@ -57,6 +58,7 @@ const defaultValues: StudentFormValues = {
     guardian_phone_number: '',
     instagram: '',
     information_source: '',
+    photo: '',
     photos_of_children_may_be_posted: true,
 };
 
@@ -68,6 +70,7 @@ export default function StudentForm({ type, student, studentId, onSuccess }: Stu
 
     const [existingStudent, setExistingStudent] = useState<any | null>(null);
     const [isCheckingName, setIsCheckingName] = useState<boolean>(false);
+    const [uploadingPhoto, setUploadingPhoto] = useState<boolean>(false);
 
     const watchedFullName = useWatch({
         control: form.control,
@@ -87,6 +90,7 @@ export default function StudentForm({ type, student, studentId, onSuccess }: Stu
             guardian_phone_number: data.guardian_phone_number ?? '',
             instagram: data.instagram ?? '',
             information_source: data.information_source ?? '',
+            photo: data.photo ?? '',
             photos_of_children_may_be_posted: Boolean(data.photos_of_children_may_be_posted),
         });
     };
@@ -173,6 +177,7 @@ export default function StudentForm({ type, student, studentId, onSuccess }: Stu
         guardian_phone_number: values.guardian_phone_number || undefined,
         instagram: values.instagram || undefined,
         information_source: values.information_source || undefined,
+        photo: values.photo || undefined,
         photos_of_children_may_be_posted: values.photos_of_children_may_be_posted,
     });
 
@@ -220,6 +225,79 @@ export default function StudentForm({ type, student, studentId, onSuccess }: Stu
     return (
         <form onSubmit={form.handleSubmit(onSubmit)}>
             <FieldGroup>
+                <Controller
+                    name="photo"
+                    control={form.control}
+                    render={({ field }) => (
+                        <Field>
+                            <FieldLabel htmlFor="student_photo">Foto Siswa (opsional)</FieldLabel>
+                            <div className="flex items-center gap-4">
+                                {field.value ? (
+                                    <div className="relative size-16 shrink-0 overflow-hidden rounded-full border border-border/70 bg-muted">
+                                        <img
+                                            src={`/storage/${field.value}`}
+                                            alt="Foto Siswa"
+                                            className="size-full object-cover"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => field.onChange('')}
+                                            className="absolute top-0 right-0 bg-destructive text-white p-0.5 rounded-full text-xs size-4 flex items-center justify-center"
+                                            title="Hapus foto"
+                                        >
+                                            ×
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="flex size-16 shrink-0 items-center justify-center rounded-full border border-dashed border-border/80 bg-muted/40 text-muted-foreground text-xs text-center p-1">
+                                        Belum ada foto
+                                    </div>
+                                )}
+                                <div className="flex-1 space-y-1">
+                                    <Input
+                                        id="student_photo"
+                                        type="file"
+                                        accept="image/*"
+                                        className="h-10 text-xs"
+                                        disabled={uploadingPhoto}
+                                        onChange={async (e) => {
+                                            const selected = e.target.files?.[0];
+                                            if (!selected) return;
+                                            setUploadingPhoto(true);
+                                            try {
+                                                const formData = new FormData();
+                                                formData.append('file', selected);
+                                                const res = await http.post('/storage', formData, {
+                                                    headers: {
+                                                        'Content-Type': 'multipart/form-data',
+                                                    },
+                                                });
+                                                field.onChange(res.data.data.slug);
+                                                toast.add({
+                                                    title: 'Sukses',
+                                                    type: 'success',
+                                                    description: 'Foto siswa berhasil diunggah',
+                                                });
+                                            } catch (err) {
+                                                const { message } = parseAxiosError(err);
+                                                toast.add({
+                                                    title: 'Gagal unggah foto',
+                                                    type: 'error',
+                                                    description: message,
+                                                });
+                                            } finally {
+                                                setUploadingPhoto(false);
+                                            }
+                                        }}
+                                    />
+                                    <p className="text-[0.6875rem] text-muted-foreground">
+                                        Format JPG, PNG, WEBP maks 5MB.
+                                    </p>
+                                </div>
+                            </div>
+                        </Field>
+                    )}
+                />
                 <Controller
                     name="full_name"
                     control={form.control}

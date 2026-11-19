@@ -9,7 +9,7 @@ import { http } from '@/lib/http';
 // data (defaults fallback when an API section is not set yet)
 import { initialContent, type LandingContent } from '@/modules/landing-cms/data';
 
-type LandingContentValue = Partial<LandingContent>;
+type LandingContentValue = Partial<LandingContent> & { _activeSections?: Record<string, boolean> };
 
 const LandingContentContext = createContext<LandingContentValue>({});
 
@@ -43,4 +43,10 @@ export function LandingContentProvider({ children }: { children: React.ReactNode
 export function useLandingSection<K extends keyof LandingContent>(key: K): LandingContent[K] {
     const context = useContext(LandingContentContext);
     return (context[key] as LandingContent[K] | undefined) ?? initialContent[key];
+}
+
+export function useIsSectionActive(key: string): boolean {
+    const context = useContext(LandingContentContext);
+    if (!context._activeSections) return true;
+    return context._activeSections[key] !== false;
 }

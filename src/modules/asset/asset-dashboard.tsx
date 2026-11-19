@@ -355,7 +355,25 @@ export default function AssetDashboard() {
                                         <TableCell className="font-mono text-xs">
                                             {asset.code ?? '-'}
                                         </TableCell>
-                                        <TableCell className="font-medium">{asset.name}</TableCell>
+                                        <TableCell className="font-medium">
+                                            <div className="flex items-center gap-2.5">
+                                                {asset.photo ? (
+                                                    <img
+                                                        src={`/storage/${asset.photo}`}
+                                                        alt={asset.name}
+                                                        className="size-9 rounded-sm object-cover border border-border/60 shrink-0"
+                                                    />
+                                                ) : (
+                                                    <span className="flex size-9 shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground border border-border/60">
+                                                        <Icon
+                                                            icon="mdi:package-variant-closed"
+                                                            className="text-base"
+                                                        />
+                                                    </span>
+                                                )}
+                                                <span>{asset.name}</span>
+                                            </div>
+                                        </TableCell>
                                         <TableCell>{asset.category_name ?? '-'}</TableCell>
                                         <TableCell>
                                             <div className="flex flex-col">

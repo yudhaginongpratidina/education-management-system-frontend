@@ -2,6 +2,7 @@
 
 // dependencies
 import { useEffect, useState } from 'react';
+import { Icon } from '@iconify/react';
 
 // utils
 import { http } from '@/lib/http';
@@ -27,6 +28,8 @@ const TYPE_OPTIONS = [
     { value: 'EXPENSE', label: 'Keluar' },
 ];
 
+const INCOME_CATEGORIES = ['Pendaftaran', 'SPP bulanan', 'Seragam', 'Buku', 'Lain-lain'];
+
 const PAYMENT_OPTIONS = [
     { value: 'CASH', label: 'Tunai' },
     { value: 'TRANSFER', label: 'Transfer' },
@@ -44,6 +47,7 @@ export default function CashflowForm({
     onSuccess: () => void;
 }) {
     const [branches, setBranches] = useState<any[]>([]);
+    const [students, setStudents] = useState<any[]>([]);
     const [submitting, setSubmitting] = useState(false);
 
     const [transactionDate, setTransactionDate] = useState<string>(
@@ -51,6 +55,9 @@ export default function CashflowForm({
     );
     const [flowType, setFlowType] = useState<string>(item?.type ?? 'INCOME');
     const [branchId, setBranchId] = useState<string>(item?.branch_id ? String(item.branch_id) : '');
+    const [studentId, setStudentId] = useState<string>(
+        item?.student_id ? String(item.student_id) : 'none',
+    );
     const [category, setCategory] = useState<string>(item?.category ?? '');
     const [description, setDescription] = useState<string>(item?.description ?? '');
     const [amount, setAmount] = useState<string>(item?.amount != null ? String(item.amount) : '');
@@ -62,6 +69,10 @@ export default function CashflowForm({
         http.get('/branches')
             .then((response) => setBranches(extractList(response.data)))
             .catch(() => setBranches([]));
+
+        http.get('/students')
+            .then((response) => setStudents(extractList(response.data)))
+            .catch(() => setStudents([]));
     }, []);
 
     const onSubmit = async () => {
@@ -82,12 +93,13 @@ export default function CashflowForm({
             transaction_date: transactionDate,
             type: flowType,
             branch_id: branchId ? Number(branchId) : null,
-            category: category || null,
-            description,
+            student_id: studentId && studentId !== 'none' ? Number(studentId) : null,
+            category: category.trim() || null,
+            description: description.trim(),
             amount: Number(amount),
             payment_method: paymentMethod || null,
-            reference: reference || null,
-            notes: notes || null,
+            reference: reference.trim() || null,
+            notes: notes.trim() || null,
         };
 
         setSubmitting(true);
@@ -120,6 +132,14 @@ export default function CashflowForm({
         value: String(branch.id),
         label: branch.name,
     }));
+
+    const studentItems = [
+        { value: 'none', label: 'Bukan dari Siswa / Umum' },
+        ...students.map((student) => ({
+            value: String(student.id),
+            label: `${student.full_name}${student.registration_number ? ` (${student.registration_number})` : ''}`,
+        })),
+    ];
 
     return (
         <FieldGroup>
@@ -154,6 +174,7 @@ export default function CashflowForm({
                     </Select>
                 </Field>
             </div>
+
             <Field>
                 <FieldLabel htmlFor="description">Keterangan</FieldLabel>
                 <Input
@@ -161,9 +182,10 @@ export default function CashflowForm({
                     className="h-10"
                     value={description}
                     onChange={(event) => setDescription(event.target.value)}
-                    placeholder="Contoh: Pembayaran paket Reguler - Budi"
+                    placeholder="Contoh: Pembayaran SPP bulan November - Budi"
                 />
             </Field>
+
             <div className="grid gap-4 md:grid-cols-2">
                 <Field>
                     <FieldLabel htmlFor="amount">Nominal (Rp)</FieldLabel>
@@ -183,10 +205,50 @@ export default function CashflowForm({
                         className="h-10"
                         value={category}
                         onChange={(event) => setCategory(event.target.value)}
-                        placeholder="Pendaftaran / Gaji / Operasional"
+                        placeholder="Pendaftaran / SPP bulanan / Seragam / Buku / Lain-lain"
                     />
+                    {flowType === 'INCOME' && (
+                        <div className="flex flex-wrap gap-1.5 pt-1.5">
+                            {INCOME_CATEGORIES.map((cat) => (
+                                <button
+                                    key={cat}
+                                    type="button"
+                                    onClick={() => setCategory(cat)}
+                                    className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors ${
+                                        category === cat
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'bg-muted hover:bg-muted/80 text-muted-foreground'
+                                    }`}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </Field>
             </div>
+
+            {/* Student Relation (New) */}
+            <Field>
+                <FieldLabel htmlFor="student_id">Siswa yang Membayar (opsional)</FieldLabel>
+                <Select
+                    value={studentId}
+                    onValueChange={(value) => setStudentId(value ?? 'none')}
+                    items={studentItems}
+                >
+                    <SelectTrigger className="h-10">
+                        <SelectValue placeholder="Pilih siswa..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {studentItems.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                                {option.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </Field>
+
             <div className="grid gap-4 md:grid-cols-2">
                 <Field>
                     <FieldLabel htmlFor="branch_id">Cabang (opsional)</FieldLabel>
@@ -227,6 +289,7 @@ export default function CashflowForm({
                     </Select>
                 </Field>
             </div>
+
             <Field>
                 <FieldLabel htmlFor="reference">Referensi (opsional)</FieldLabel>
                 <Input
@@ -237,6 +300,7 @@ export default function CashflowForm({
                     placeholder="No. invoice / bukti transfer"
                 />
             </Field>
+
             <Field>
                 <FieldLabel htmlFor="notes">Catatan</FieldLabel>
                 <Textarea
@@ -247,6 +311,7 @@ export default function CashflowForm({
                     placeholder="Catatan tambahan"
                 />
             </Field>
+
             <Button className="h-10" onClick={onSubmit} disabled={submitting}>
                 {submitting ? 'Menyimpan...' : type === 'create' ? 'Simpan' : 'Update'}
             </Button>

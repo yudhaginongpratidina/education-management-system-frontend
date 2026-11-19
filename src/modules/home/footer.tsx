@@ -26,9 +26,14 @@ export default function Footer() {
         <footer className="border-t border-border/60 bg-muted/40">
             <div className="container mx-auto px-4 py-16">
                 <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
-                    <div>
+                    <div className="flex flex-col items-start">
                         <Link href="/" className="mb-4 inline-block">
-                            <AppLogo size="md" />
+                            <AppLogo
+                                size="xl"
+                                direction="vertical"
+                                className="items-start text-left"
+                                textClassName="text-left"
+                            />
                         </Link>
                         <p className="mb-4 text-sm text-muted-foreground">{footer.address}</p>
                         <p className="text-sm text-muted-foreground">
@@ -38,15 +43,17 @@ export default function Footer() {
                             <strong className="text-foreground">Email:</strong> {footer.email}
                         </p>
                         <div className="mt-6 flex gap-2">
-                            {footer.socials.map((social) => (
-                                <Link
-                                    key={social.id ?? social.icon}
-                                    href={social.href}
-                                    className="hover:bg-brand-gradient flex size-9 items-center justify-center rounded-sm border border-border/60 bg-card text-muted-foreground transition-colors hover:text-primary-foreground"
-                                >
-                                    <Icon icon={social.icon} className="text-lg" />
-                                </Link>
-                            ))}
+                            {footer.socials
+                                .filter((s) => !s.icon.includes('facebook'))
+                                .map((social) => (
+                                    <Link
+                                        key={social.id ?? social.icon}
+                                        href={social.href}
+                                        className="hover:bg-brand-gradient flex size-9 items-center justify-center rounded-sm border border-border/60 bg-card text-muted-foreground transition-colors hover:text-primary-foreground"
+                                    >
+                                        <Icon icon={social.icon} className="text-lg" />
+                                    </Link>
+                                ))}
                         </div>
                     </div>
 

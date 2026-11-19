@@ -3,30 +3,37 @@
 import { Icon } from '@iconify/react';
 import { Button } from '@/components/ui/button';
 
-import { useLandingSection } from './landing-content';
+import { useLandingSection, useIsSectionActive } from './landing-content';
 
 export default function Pricing() {
-    const pricing = useLandingSection('pricing');
-    const plans = pricing.plans;
+    const isActive = useIsSectionActive('pricing');
+    const pricing = useLandingSection('pricing') as any;
+
+    if (!isActive) return null;
+
+    const plans = pricing?.plans || [];
+    const discounts = pricing?.discounts || [];
+    const badge = pricing?.badge || 'Paket Belajar';
+    const title = pricing?.title || 'Harga jelas sejak awal';
+    const subtitle =
+        pricing?.subtitle ||
+        'Tanpa biaya tersembunyi. Pilih paket, bayar bulanan, bisa berhenti kapan saja.';
 
     return (
         <section className="bg-muted/40 py-20">
             <div className="container mx-auto px-4">
                 <div className="mx-auto mb-12 max-w-2xl text-center">
                     <span className="text-primary mb-3 inline-block text-sm font-semibold tracking-wide uppercase">
-                        Paket Belajar
+                        {badge}
                     </span>
                     <h2 className="font-heading text-3xl font-bold tracking-tight md:text-4xl">
-                        Harga jelas sejak awal
+                        {title}
                     </h2>
-                    <p className="mt-3 text-muted-foreground">
-                        Tanpa biaya tersembunyi. Pilih paket, bayar bulanan, bisa berhenti kapan
-                        saja.
-                    </p>
+                    {subtitle && <p className="mt-3 text-muted-foreground">{subtitle}</p>}
                 </div>
 
                 <div className="grid gap-6 md:grid-cols-3">
-                    {plans.map((plan) => (
+                    {plans.map((plan: any) => (
                         <div
                             key={plan.id ?? plan.name}
                             className={`relative flex flex-col rounded-sm border p-8 shadow-card transition-all hover:-translate-y-1 hover:shadow-soft ${
@@ -58,39 +65,36 @@ export default function Pricing() {
                                 </p>
                             </div>
                             <ul className="mt-6 mb-8 flex-1 space-y-3 text-sm">
-                                {plan.features.map((feature) => (
+                                {(plan.features || []).map((feature: string) => (
                                     <li key={feature} className="flex items-start gap-2.5">
-                                        <span className="bg-success/12 text-success mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full">
-                                            <Icon
-                                                icon="mdi:check-bold"
-                                                className="text-[0.625rem]"
-                                            />
-                                        </span>
+                                        <Icon
+                                            icon="mdi:check-bold"
+                                            className="text-primary mt-0.5 text-xs"
+                                        />
                                         <span>{feature}</span>
                                     </li>
                                 ))}
                             </ul>
                             <Button
                                 variant={plan.featured ? 'default' : 'outline'}
-                                className="w-full"
+                                className={plan.featured ? 'bg-brand-gradient shadow-brand' : ''}
                             >
-                                Pilih Paket
+                                Daftar Paket Ini
                             </Button>
                         </div>
                     ))}
                 </div>
 
-                {pricing.discounts.length > 0 && (
-                    <div className="mx-auto mt-8 max-w-3xl rounded-sm border border-border/60 bg-card p-5 text-sm text-muted-foreground shadow-card">
-                        <p className="mb-2 flex items-center gap-2 font-medium text-foreground">
-                            <Icon icon="mdi:tag-outline" className="text-primary text-lg" />
-                            Potongan yang tersedia
-                        </p>
-                        <ul className="grid gap-1.5 sm:grid-cols-2">
-                            {pricing.discounts.map((discount) => (
-                                <li key={discount}>{discount}</li>
-                            ))}
-                        </ul>
+                {discounts.length > 0 && (
+                    <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
+                        {discounts.map((discount: string) => (
+                            <div key={discount} className="flex items-center gap-2">
+                                <span className="bg-success/15 text-success flex size-5 items-center justify-center rounded-full">
+                                    <Icon icon="mdi:check" className="text-xs" />
+                                </span>
+                                <span>{discount}</span>
+                            </div>
+                        ))}
                     </div>
                 )}
             </div>

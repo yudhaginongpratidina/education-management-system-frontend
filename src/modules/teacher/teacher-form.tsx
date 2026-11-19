@@ -336,32 +336,47 @@ export default function TeacherForm({ type, slug, onSuccess }: TeacherFormProps)
                         name="position"
                         control={form.control}
                         render={({ field, fieldState }) => {
-                            const isLegacy =
-                                !!field.value &&
-                                !TEACHER_POSITION_OPTIONS.some((o) => o.value === field.value);
-                            const positionItems = [
-                                ...TEACHER_POSITION_OPTIONS,
-                                ...(isLegacy ? [{ value: field.value!, label: field.value! }] : []),
+                            const commonPositions = [
+                                'Guru Tetap',
+                                'Guru Honorer',
+                                'Guru Pengganti',
+                                'Kepala Cabang',
+                                'Koordinator Akademik',
+                                'Tutor Calistung',
+                                'Tutor Bimbel',
                             ];
                             return (
                                 <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="position">Posisi</FieldLabel>
-                                    <Select
-                                        value={field.value || null}
-                                        onValueChange={(value) => field.onChange(value ?? '')}
-                                        items={positionItems}
-                                    >
-                                        <SelectTrigger id="position" className="h-10">
-                                            <SelectValue placeholder="Pilih Posisi" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {positionItems.map((option) => (
-                                                <SelectItem key={option.value} value={option.value}>
-                                                    {option.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
+                                    <FieldLabel htmlFor="position">Posisi / Jabatan</FieldLabel>
+                                    <Input
+                                        {...field}
+                                        value={field.value ?? ''}
+                                        id="position"
+                                        list="position-suggestions"
+                                        placeholder="Ketik atau pilih jabatan..."
+                                        className="h-10"
+                                    />
+                                    <datalist id="position-suggestions">
+                                        {commonPositions.map((p) => (
+                                            <option key={p} value={p} />
+                                        ))}
+                                    </datalist>
+                                    <div className="flex flex-wrap gap-1.5 pt-1.5">
+                                        {commonPositions.map((pos) => (
+                                            <button
+                                                key={pos}
+                                                type="button"
+                                                onClick={() => field.onChange(pos)}
+                                                className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors ${
+                                                    field.value === pos
+                                                        ? 'bg-primary text-primary-foreground'
+                                                        : 'bg-muted hover:bg-muted/80 text-muted-foreground'
+                                                }`}
+                                            >
+                                                {pos}
+                                            </button>
+                                        ))}
+                                    </div>
                                     {fieldState.invalid && (
                                         <FieldError errors={[fieldState.error]} />
                                     )}

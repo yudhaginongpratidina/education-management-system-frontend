@@ -149,6 +149,16 @@ export default function AssetDetail({ id }: { id: number }) {
 
     return (
         <div className="space-y-4">
+            {asset.photo && (
+                <div className="overflow-hidden rounded-md border border-border/60 bg-muted/20">
+                    <img
+                        src={`/storage/${asset.photo}`}
+                        alt={asset.name}
+                        className="h-48 w-full object-cover"
+                    />
+                </div>
+            )}
+
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <StatusBadge status={asset.status} />

@@ -3,13 +3,16 @@
 import { Icon } from '@iconify/react';
 
 import { formatImageUrl } from '@/lib/image-url';
-import { useLandingSection } from './landing-content';
+import { useLandingSection, useIsSectionActive } from './landing-content';
 
 export default function About() {
+    const isActive = useIsSectionActive('about');
     const about = useLandingSection('about');
 
+    if (!isActive) return null;
+
     return (
-        <section className="bg-muted/40 py-20">
+        <section id="tentang" className="bg-muted/40 py-20 scroll-mt-20">
             <div className="container mx-auto px-4">
                 <div className="grid items-center gap-12 lg:grid-cols-2">
                     <div className="relative">
@@ -49,15 +52,13 @@ export default function About() {
                 <ol className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                     {about.milestones.map((milestone) => (
                         <li
-                            key={milestone.id ?? milestone.year}
-                            className="rounded-sm border border-border/60 bg-card p-5 shadow-card"
+                            key={milestone.year}
+                            className="border-border/70 bg-card rounded-sm border p-6 shadow-card"
                         >
-                            <p className="font-heading text-primary text-2xl font-bold">
+                            <span className="text-primary font-heading text-2xl font-bold">
                                 {milestone.year}
-                            </p>
-                            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                                {milestone.text}
-                            </p>
+                            </span>
+                            <p className="mt-2 text-sm text-muted-foreground">{milestone.text}</p>
                         </li>
                     ))}
                 </ol>

@@ -10,6 +10,7 @@ import { parseAxiosError } from '@/lib/parse-axios-error';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { Card, CardContent } from '@/components/ui/card';
+import { Switch } from '@/components/ui/switch';
 
 import { initialContent, type LandingContent } from './data';
 import {
@@ -19,8 +20,11 @@ import {
     HeroEditor,
     MethodEditor,
     ProgramsEditor,
+    ResultsEditor,
     ScheduleEditor,
+    TrainersEditor,
     TrustEditor,
+    WhyUsEditor,
 } from './sections-content';
 import {
     ArticlesEditor,
@@ -36,11 +40,14 @@ const SECTION_KEYS: (keyof LandingContent)[] = [
     'hero',
     'trust',
     'features',
+    'whyUs',
     'about',
     'programs',
     'method',
     'schedule',
+    'results',
     'facilities',
+    'trainers',
     'pricing',
     'testimonials',
     'branches',
@@ -55,11 +62,14 @@ type SectionKey =
     | 'hero'
     | 'trust'
     | 'features'
+    | 'whyUs'
     | 'about'
     | 'programs'
     | 'method'
     | 'schedule'
+    | 'results'
     | 'facilities'
+    | 'trainers'
     | 'pricing'
     | 'testimonials'
     | 'branches'
@@ -72,12 +82,20 @@ const nav: { key: SectionKey; label: string; icon: string; group: string }[] = [
     { key: 'overview', label: 'Ringkasan', icon: 'mdi:view-dashboard-outline', group: 'Umum' },
     { key: 'hero', label: 'Hero / Banner', icon: 'mdi:image-outline', group: 'Umum' },
     { key: 'trust', label: 'Bar Kepercayaan', icon: 'mdi:shield-check-outline', group: 'Umum' },
-    { key: 'features', label: 'Keunggulan', icon: 'mdi:star-outline', group: 'Umum' },
+    { key: 'features', label: 'Fitur Utama', icon: 'mdi:star-outline', group: 'Umum' },
+    { key: 'whyUs', label: 'Keunggulan Kami', icon: 'mdi:thumb-up-outline', group: 'Umum' },
     { key: 'about', label: 'Tentang Kami', icon: 'mdi:information-outline', group: 'Umum' },
     { key: 'programs', label: 'Program Belajar', icon: 'mdi:book-open-variant', group: 'Konten' },
     { key: 'method', label: 'Metode Belajar', icon: 'mdi:map-marker-path', group: 'Konten' },
     { key: 'schedule', label: 'Jadwal Kelas', icon: 'mdi:calendar-clock-outline', group: 'Konten' },
+    {
+        key: 'results',
+        label: 'Hasil Belajar',
+        icon: 'mdi:chart-bell-curve-cumulative',
+        group: 'Konten',
+    },
     { key: 'facilities', label: 'Fasilitas', icon: 'mdi:office-building-outline', group: 'Konten' },
+    { key: 'trainers', label: 'Tim Pengajar', icon: 'mdi:account-school-outline', group: 'Konten' },
     { key: 'pricing', label: 'Paket & Harga', icon: 'mdi:tag-outline', group: 'Penawaran' },
     {
         key: 'testimonials',
@@ -111,97 +129,122 @@ const overviewRows: {
     {
         key: 'hero',
         label: 'Hero / Banner',
-        description: 'Judul, tombol, slider, statistik',
-        count: (c) => `${c.hero.slides.length} slide · ${c.hero.stats.length} statistik`,
+        description: 'Judul, tombol, slider, filter gradien',
+        count: (c) =>
+            `${c.hero?.slides?.length ?? 0} slide · ${c.hero?.stats?.length ?? 0} statistik`,
     },
     {
         key: 'trust',
         label: 'Bar Kepercayaan',
         description: 'Poin singkat di bawah hero',
-        count: (c) => `${c.trust.length} poin`,
+        count: (c) => `${c.trust?.length ?? 0} poin`,
     },
     {
         key: 'features',
-        label: 'Keunggulan',
-        description: 'Alasan memilih bimbel',
-        count: (c) => `${c.features.length} keunggulan`,
+        label: 'Fitur Utama',
+        description: 'Fitur utama sistem bimbel',
+        count: (c) => `${c.features?.length ?? 0} fitur`,
+    },
+    {
+        key: 'whyUs',
+        label: 'Keunggulan Kami',
+        description: 'Poin alasan memilih bimbel',
+        count: (c) => `${c.whyUs?.items?.length ?? 0} keunggulan`,
     },
     {
         key: 'about',
         label: 'Tentang Kami',
         description: 'Cerita dan linimasa',
-        count: (c) => `${c.about.milestones.length} tahun`,
+        count: (c) => `${c.about?.milestones?.length ?? 0} linimasa`,
     },
     {
         key: 'programs',
         label: 'Program Belajar',
         description: 'Daftar program',
-        count: (c) => `${c.programs.filter((p) => p.published).length}/${c.programs.length} tampil`,
+        count: (c) =>
+            `${Array.isArray(c.programs) ? c.programs.length : (c.programs?.courses?.length ?? 0)} program`,
     },
     {
         key: 'method',
         label: 'Metode Belajar',
         description: 'Langkah proses belajar',
-        count: (c) => `${c.method.length} langkah`,
+        count: (c) =>
+            `${Array.isArray(c.method) ? c.method.length : (c.method?.steps?.length ?? 0)} langkah`,
     },
     {
         key: 'schedule',
         label: 'Jadwal Kelas',
         description: 'Tabel jadwal',
-        count: (c) => `${c.schedule.length} baris`,
+        count: (c) =>
+            `${Array.isArray(c.schedule) ? c.schedule.length : (c.schedule?.items?.length ?? 0)} baris`,
+    },
+    {
+        key: 'results',
+        label: 'Hasil Belajar',
+        description: 'Statistik grafik dan capaian',
+        count: (c) =>
+            `${c.results?.stats?.length ?? 0} capaian · ${c.results?.subjects?.length ?? 0} grafik`,
     },
     {
         key: 'facilities',
         label: 'Fasilitas',
         description: 'Sarana cabang',
-        count: (c) => `${c.facilities.length} fasilitas`,
+        count: (c) =>
+            `${Array.isArray(c.facilities) ? c.facilities.length : (c.facilities?.items?.length ?? 0)} fasilitas`,
+    },
+    {
+        key: 'trainers',
+        label: 'Tim Pengajar',
+        description: 'Headline tim pengajar',
+        count: () => `Tampil dinamis dari data Guru`,
     },
     {
         key: 'pricing',
         label: 'Paket & Harga',
         description: 'Paket dan potongan',
-        count: (c) => `${c.pricing.plans.length} paket`,
+        count: (c) => `${c.pricing?.plans?.length ?? 0} paket`,
     },
     {
         key: 'testimonials',
         label: 'Testimoni',
         description: 'Cerita siswa & orang tua',
-        count: (c) => `${c.testimonials.length} testimoni`,
+        count: (c) => `${Array.isArray(c.testimonials) ? c.testimonials.length : 0} testimoni`,
     },
     {
         key: 'branches',
         label: 'Cabang',
         description: 'Lokasi dan kontak',
-        count: (c) => `${c.branches.length} cabang`,
+        count: (c) => `${Array.isArray(c.branches) ? c.branches.length : 0} cabang`,
     },
     {
         key: 'faq',
         label: 'FAQ',
         description: 'Pertanyaan umum',
-        count: (c) => `${c.faqs.length} pertanyaan`,
+        count: (c) => `${Array.isArray(c.faqs) ? c.faqs.length : 0} pertanyaan`,
     },
     {
         key: 'articles',
         label: 'Artikel & Tips',
-        description: 'Konten bacaan',
-        count: (c) => `${c.articles.length} artikel`,
+        description: 'Konten bacaan & tautan',
+        count: (c) => `${Array.isArray(c.articles) ? c.articles.length : 0} artikel`,
     },
     {
         key: 'enrollment',
         label: 'Pendaftaran',
-        description: 'Alur daftar & kontak',
-        count: (c) => `${c.enrollment.steps.length} langkah`,
+        description: 'Alur daftar & kontak WhatsApp',
+        count: (c) => `${c.enrollment?.steps?.length ?? 0} langkah`,
     },
     {
         key: 'footer',
         label: 'Footer',
-        description: 'Identitas & kontak',
-        count: (c) => `${c.footer.socials.length} sosial`,
+        description: 'Identitas, medsos & kontak',
+        count: (c) => `${c.footer?.socials?.length ?? 0} sosial`,
     },
 ];
 
 export function LandingCms() {
     const [content, setContent] = useState<LandingContent>(initialContent);
+    const [activeSections, setActiveSections] = useState<Record<string, boolean>>({});
     const [active, setActive] = useState<SectionKey>('overview');
     const [hydrated, setHydrated] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -212,7 +255,11 @@ export function LandingCms() {
             .then((response) => {
                 if (!mounted) return;
                 const data = response.data?.data ?? {};
-                setContent({ ...initialContent, ...data });
+                const { _activeSections, ...rest } = data;
+                setContent({ ...initialContent, ...rest });
+                if (_activeSections && typeof _activeSections === 'object') {
+                    setActiveSections(_activeSections);
+                }
             })
             .catch((error) => {
                 const { message } = parseAxiosError(error);
@@ -226,10 +273,17 @@ export function LandingCms() {
         };
     }, []);
 
+    const toggleSectionActive = (key: string, enabled: boolean) => {
+        setActiveSections((prev) => ({ ...prev, [key]: enabled }));
+    };
+
     const save = async () => {
         setSaving(true);
         try {
-            const sections = SECTION_KEYS.map((key) => ({ key, content: content[key] }));
+            const sections = SECTION_KEYS.map((key) => {
+                const is_active = activeSections[key] !== false;
+                return { key, content: content[key], is_active };
+            });
             const response = await http.put('/landing/sections', { sections });
             toast.add({
                 title: 'Tersimpan',
@@ -248,6 +302,7 @@ export function LandingCms() {
         try {
             await http.post('/landing/sections/reset');
             setContent(initialContent);
+            setActiveSections({});
             toast.add({
                 title: 'Direset',
                 type: 'info',
@@ -270,6 +325,8 @@ export function LandingCms() {
     }, []);
 
     const activeLabel = nav.find((item) => item.key === active)?.label ?? 'Ringkasan';
+    const currentSectionKey = active === 'faq' ? 'faqs' : active;
+    const isCurrentActive = activeSections[currentSectionKey] !== false;
 
     return (
         <div className="space-y-6">
@@ -285,7 +342,7 @@ export function LandingCms() {
                         </h1>
                     </div>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Atur konten yang tampil di halaman publik tanpa mengubah kode.
+                        Atur konten dan aktifkan/nonaktifkan bagian yang tampil di landing page.
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -313,22 +370,40 @@ export function LandingCms() {
                                 <p className="hidden px-2.5 pt-3 pb-1 text-[0.6875rem] font-semibold tracking-wider text-muted-foreground uppercase lg:block">
                                     {group}
                                 </p>
-                                {items.map((item) => (
-                                    <button
-                                        key={item.key}
-                                        type="button"
-                                        onClick={() => setActive(item.key)}
-                                        className={cn(
-                                            'flex shrink-0 items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors lg:w-full',
-                                            active === item.key
-                                                ? 'bg-accent text-accent-foreground'
-                                                : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
-                                        )}
-                                    >
-                                        <Icon icon={item.icon} className="text-lg" />
-                                        {item.label}
-                                    </button>
-                                ))}
+                                {items.map((item) => {
+                                    const secKey = item.key === 'faq' ? 'faqs' : item.key;
+                                    const secEnabled =
+                                        item.key === 'overview' || activeSections[secKey] !== false;
+                                    return (
+                                        <button
+                                            key={item.key}
+                                            type="button"
+                                            onClick={() => setActive(item.key)}
+                                            className={cn(
+                                                'flex shrink-0 items-center justify-between gap-2.5 rounded-sm px-2.5 py-2 text-sm font-medium whitespace-nowrap transition-colors lg:w-full',
+                                                active === item.key
+                                                    ? 'bg-accent text-accent-foreground'
+                                                    : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
+                                            )}
+                                        >
+                                            <span className="flex items-center gap-2.5">
+                                                <Icon icon={item.icon} className="text-lg" />
+                                                {item.label}
+                                            </span>
+                                            {item.key !== 'overview' && (
+                                                <span
+                                                    className={cn(
+                                                        'size-2 rounded-full shrink-0',
+                                                        secEnabled
+                                                            ? 'bg-success'
+                                                            : 'bg-muted-foreground/30',
+                                                    )}
+                                                    title={secEnabled ? 'Aktif' : 'Disembunyikan'}
+                                                />
+                                            )}
+                                        </button>
+                                    );
+                                })}
                             </div>
                         ))}
                     </div>
@@ -342,9 +417,51 @@ export function LandingCms() {
                                 Memuat konten...
                             </div>
                         ) : active === 'overview' ? (
-                            <Overview content={content} onEdit={setActive} />
+                            <Overview
+                                content={content}
+                                activeSections={activeSections}
+                                onEdit={setActive}
+                                onToggleSection={toggleSectionActive}
+                            />
                         ) : (
                             <div className="space-y-6">
+                                {/* Section Visibility Toggle Bar */}
+                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border/70 bg-card/60 p-3 shadow-xs">
+                                    <div className="flex items-center gap-2.5">
+                                        <Switch
+                                            id={`toggle-${currentSectionKey}`}
+                                            checked={isCurrentActive}
+                                            onCheckedChange={(checked) =>
+                                                toggleSectionActive(currentSectionKey, checked)
+                                            }
+                                        />
+                                        <div>
+                                            <label
+                                                htmlFor={`toggle-${currentSectionKey}`}
+                                                className="text-sm font-semibold cursor-pointer"
+                                            >
+                                                Tampilkan bagian &quot;{activeLabel}&quot; di
+                                                Landing Page
+                                            </label>
+                                            <p className="text-xs text-muted-foreground">
+                                                {isCurrentActive
+                                                    ? 'Bagian ini sedang aktif dan dapat dilihat oleh publik.'
+                                                    : 'Bagian ini sedang disembunyikan dari landing page.'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span
+                                        className={cn(
+                                            'rounded-full px-2.5 py-0.5 text-xs font-medium',
+                                            isCurrentActive
+                                                ? 'bg-success/15 text-success'
+                                                : 'bg-muted text-muted-foreground',
+                                        )}
+                                    >
+                                        {isCurrentActive ? 'Aktif' : 'Disembunyikan'}
+                                    </span>
+                                </div>
+
                                 {active === 'hero' && (
                                     <HeroEditor
                                         value={content.hero}
@@ -363,6 +480,12 @@ export function LandingCms() {
                                         onChange={(features) =>
                                             setContent({ ...content, features })
                                         }
+                                    />
+                                )}
+                                {active === 'whyUs' && (
+                                    <WhyUsEditor
+                                        value={content.whyUs}
+                                        onChange={(whyUs) => setContent({ ...content, whyUs })}
                                     />
                                 )}
                                 {active === 'about' && (
@@ -393,11 +516,25 @@ export function LandingCms() {
                                         }
                                     />
                                 )}
+                                {active === 'results' && (
+                                    <ResultsEditor
+                                        value={content.results}
+                                        onChange={(results) => setContent({ ...content, results })}
+                                    />
+                                )}
                                 {active === 'facilities' && (
                                     <FacilitiesEditor
                                         value={content.facilities}
                                         onChange={(facilities) =>
                                             setContent({ ...content, facilities })
+                                        }
+                                    />
+                                )}
+                                {active === 'trainers' && (
+                                    <TrainersEditor
+                                        value={content.trainers}
+                                        onChange={(trainers) =>
+                                            setContent({ ...content, trainers })
                                         }
                                     />
                                 )}
@@ -481,56 +618,90 @@ export function LandingCms() {
 
 function Overview({
     content,
+    activeSections,
     onEdit,
+    onToggleSection,
 }: {
     content: LandingContent;
+    activeSections: Record<string, boolean>;
     onEdit: (key: SectionKey) => void;
+    onToggleSection: (key: string, enabled: boolean) => void;
 }) {
+    const activeCount = overviewRows.filter((r) => {
+        const secKey = r.key === 'faq' ? 'faqs' : r.key;
+        return activeSections[secKey] !== false;
+    }).length;
+
     return (
         <div className="space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 pb-4">
                 <div>
                     <h2 className="font-heading text-lg font-semibold">Ringkasan Konten</h2>
                     <p className="text-sm text-muted-foreground">
-                        Klik salah satu bagian untuk mulai mengedit.
+                        Klik salah satu bagian untuk mulai mengedit atau gunakan tombol toggle untuk
+                        mengatur visibilitas.
                     </p>
                 </div>
                 <span className="bg-success/12 text-success inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium">
                     <Icon icon="mdi:check-circle-outline" />
-                    {overviewRows.length} bagian aktif
+                    {activeCount} dari {overviewRows.length} bagian aktif
                 </span>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {overviewRows.map((row) => {
                     const navItem = nav.find((n) => n.key === row.key);
+                    const secKey = row.key === 'faq' ? 'faqs' : row.key;
+                    const isEnabled = activeSections[secKey] !== false;
+
                     return (
-                        <button
+                        <div
                             key={row.key}
-                            type="button"
-                            onClick={() => onEdit(row.key)}
-                            className="hover:border-primary/40 group flex flex-col rounded-sm border border-border/70 bg-card p-4 text-left shadow-card transition-all hover:-translate-y-0.5 hover:shadow-soft"
+                            className={cn(
+                                'group flex flex-col justify-between rounded-sm border p-4 text-left shadow-card transition-all',
+                                isEnabled
+                                    ? 'border-border/70 bg-card hover:border-primary/40 hover:-translate-y-0.5 hover:shadow-soft'
+                                    : 'border-border/40 bg-muted/20 opacity-75',
+                            )}
                         >
-                            <div className="mb-3 flex items-center justify-between">
-                                <span className="bg-brand-gradient-soft text-primary flex size-9 items-center justify-center rounded-sm">
-                                    <Icon
-                                        icon={navItem?.icon ?? 'mdi:file-outline'}
-                                        className="text-lg"
-                                    />
-                                </span>
-                                <Icon
-                                    icon="mdi:arrow-top-right"
-                                    className="text-muted-foreground group-hover:text-primary transition-colors"
-                                />
+                            <div>
+                                <div className="mb-3 flex items-center justify-between">
+                                    <span className="bg-brand-gradient-soft text-primary flex size-9 items-center justify-center rounded-sm">
+                                        <Icon
+                                            icon={navItem?.icon ?? 'mdi:file-outline'}
+                                            className="text-lg"
+                                        />
+                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <Switch
+                                            checked={isEnabled}
+                                            onCheckedChange={(checked) =>
+                                                onToggleSection(secKey, checked)
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => onEdit(row.key)}
+                                    className="text-left w-full cursor-pointer"
+                                >
+                                    <p className="font-heading text-sm font-semibold flex items-center justify-between">
+                                        {row.label}
+                                        <Icon
+                                            icon="mdi:arrow-top-right"
+                                            className="text-muted-foreground group-hover:text-primary transition-colors text-xs"
+                                        />
+                                    </p>
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                        {row.description}
+                                    </p>
+                                </button>
                             </div>
-                            <p className="font-heading text-sm font-semibold">{row.label}</p>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
-                                {row.description}
-                            </p>
                             <p className="text-primary mt-3 text-xs font-medium">
                                 {row.count(content)}
                             </p>
-                        </button>
+                        </div>
                     );
                 })}
             </div>
@@ -538,8 +709,9 @@ function Overview({
             <div className="bg-brand-gradient-soft flex items-start gap-3 rounded-sm p-4">
                 <Icon icon="mdi:information-outline" className="text-primary mt-0.5 text-lg" />
                 <p className="text-sm text-muted-foreground">
-                    Setiap perubahan disimpan ke backend melalui tombol Simpan, lalu langsung
-                    dipakai oleh halaman publik. Gunakan Reset untuk mengembalikan ke konten awal.
+                    Setiap perubahan konten dan status visibilitas disimpan ke backend melalui
+                    tombol Simpan, lalu langsung diaplikasikan ke halaman publik. Gunakan Reset
+                    untuk mengembalikan ke pengaturan default.
                 </p>
             </div>
         </div>

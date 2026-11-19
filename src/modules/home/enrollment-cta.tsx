@@ -4,28 +4,34 @@ import Link from 'next/link';
 import { Icon } from '@iconify/react';
 import { Button } from '@/components/ui/button';
 
-import { useLandingSection } from './landing-content';
+import { useLandingSection, useIsSectionActive } from './landing-content';
 
 export default function EnrollmentCta() {
-    const enrollment = useLandingSection('enrollment');
-    const steps = enrollment.steps;
+    const isActive = useIsSectionActive('enrollment');
+    const enrollment = useLandingSection('enrollment') as any;
+
+    if (!isActive) return null;
+
+    const steps = enrollment?.steps || [];
+    const badge = enrollment?.badge || 'Cara Mendaftar';
+    const title = enrollment?.title || 'Mulai dalam empat langkah';
+    const subtitle =
+        enrollment?.subtitle ||
+        'Tidak perlu langsung memutuskan. Coba dulu satu sesi gratis, lihat apakah cocok untuk anak Anda, baru lanjutkan.';
 
     return (
-        <section className="bg-muted/40 py-20">
+        <section id="kontak" className="bg-muted/40 py-20 scroll-mt-20">
             <div className="container mx-auto px-4">
                 <div className="relative overflow-hidden rounded-sm border border-border/60 bg-card p-6 shadow-card md:p-10">
                     <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
                         <div>
                             <span className="text-primary mb-3 inline-block text-sm font-semibold tracking-wide uppercase">
-                                Cara Mendaftar
+                                {badge}
                             </span>
                             <h2 className="font-heading mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-                                Mulai dalam empat langkah
+                                {title}
                             </h2>
-                            <p className="mb-8 leading-relaxed text-muted-foreground">
-                                Tidak perlu langsung memutuskan. Coba dulu satu sesi gratis, lihat
-                                apakah cocok untuk anak Anda, baru lanjutkan.
-                            </p>
+                            <p className="mb-8 leading-relaxed text-muted-foreground">{subtitle}</p>
                             <div className="flex flex-wrap gap-3">
                                 <Button
                                     size="lg"
@@ -34,35 +40,46 @@ export default function EnrollmentCta() {
                                 >
                                     Coba Kelas Gratis
                                 </Button>
-                                <Button
-                                    size="lg"
-                                    variant="outline"
-                                    nativeButton={false}
-                                    render={
-                                        <a
-                                            href={`https://wa.me/${enrollment.whatsapp}`}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
+                                {enrollment?.whatsapp && (
+                                    <Button
+                                        size="lg"
+                                        variant="outline"
+                                        nativeButton={false}
+                                        render={
+                                            <a
+                                                href={`https://wa.me/${enrollment.whatsapp}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            />
+                                        }
+                                    >
+                                        <Icon
+                                            icon="mdi:whatsapp"
+                                            className="text-lg text-success"
                                         />
-                                    }
-                                >
-                                    <Icon icon="mdi:whatsapp" className="text-lg" />
-                                    Tanya via WhatsApp
-                                </Button>
+                                        Tanya via WhatsApp
+                                    </Button>
+                                )}
                             </div>
-                            <p className="mt-4 text-sm text-muted-foreground">
-                                {enrollment.hours} · {enrollment.phone}
-                            </p>
+                            {(enrollment?.hours || enrollment?.phone) && (
+                                <p className="mt-4 text-sm text-muted-foreground">
+                                    {[enrollment.hours, enrollment.phone]
+                                        .filter(Boolean)
+                                        .join(' · ')}
+                                </p>
+                            )}
                         </div>
 
                         <ol className="relative space-y-6 border-l border-dashed border-border pl-8">
-                            {steps.map((step, index) => (
+                            {steps.map((step: any, index: number) => (
                                 <li key={step.id ?? step.title} className="relative">
-                                    <span className="bg-brand-gradient font-heading absolute top-0 -left-[3.25rem] flex size-9 items-center justify-center rounded-full text-sm font-semibold text-primary-foreground shadow-brand">
+                                    <span className="bg-brand-gradient absolute -left-[2.85rem] flex size-8 items-center justify-center rounded-full text-xs font-bold text-primary-foreground shadow-brand">
                                         {index + 1}
                                     </span>
                                     <h3 className="font-heading font-semibold">{step.title}</h3>
-                                    <p className="text-sm text-muted-foreground">{step.desc}</p>
+                                    <p className="mt-1 text-sm text-muted-foreground">
+                                        {step.desc}
+                                    </p>
                                 </li>
                             ))}
                         </ol>

@@ -9,6 +9,7 @@ import { parseAxiosError } from '@/lib/parse-axios-error';
 import { extractList } from '@/lib/ems-constants';
 import TeacherPhoto from '@/components/teacher-photo';
 import { toast } from '@/components/ui/toast';
+import { useLandingSection, useIsSectionActive } from './landing-content';
 
 type Trainer = {
     id: number;
@@ -19,6 +20,9 @@ type Trainer = {
 };
 
 export default function TrainersList() {
+    const isActive = useIsSectionActive('trainers');
+    const trainersHeader = useLandingSection('trainers') as any;
+
     const [trainers, setTrainers] = useState<Trainer[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -74,16 +78,23 @@ export default function TrainersList() {
         };
     }, []);
 
+    if (!isActive) return null;
+
+    const badge = trainersHeader?.badge || 'Tim Pengajar';
+    const title = trainersHeader?.title || 'Belajar bersama pengajar terbaik';
+    const subtitle = trainersHeader?.subtitle || '';
+
     return (
-        <section className="bg-muted/40 py-20">
+        <section id="pengajar" className="bg-muted/40 py-20 scroll-mt-20">
             <div className="container mx-auto px-4">
                 <div className="mx-auto mb-12 max-w-xl text-center">
                     <span className="text-primary mb-3 inline-block text-sm font-semibold tracking-wide uppercase">
-                        Tim Pengajar
+                        {badge}
                     </span>
                     <h2 className="font-heading text-3xl font-bold tracking-tight md:text-4xl">
-                        Belajar bersama pengajar terbaik
+                        {title}
                     </h2>
+                    {subtitle && <p className="mt-3 text-muted-foreground">{subtitle}</p>}
                 </div>
 
                 {!loading && trainers.length === 0 && (
@@ -106,7 +117,7 @@ export default function TrainersList() {
                                     iconClassName="size-12"
                                 />
                                 <div className="bg-brand-gradient absolute inset-0 flex items-center justify-center gap-4 opacity-0 transition-opacity duration-300 group-hover:opacity-90">
-                                    {['mdi:twitter', 'mdi:facebook', 'mdi:instagram'].map(
+                                    {['mdi:twitter', 'ri:tiktok-fill', 'mdi:instagram'].map(
                                         (icon) => (
                                             <Link
                                                 key={icon}

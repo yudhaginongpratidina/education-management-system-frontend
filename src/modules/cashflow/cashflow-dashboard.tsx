@@ -403,6 +403,7 @@ export default function CashflowDashboard() {
                             <TableHead>Tanggal</TableHead>
                             <TableHead>Keterangan</TableHead>
                             <TableHead>Kategori</TableHead>
+                            <TableHead>Siswa</TableHead>
                             <TableHead>Cabang</TableHead>
                             <TableHead className="text-right">Masuk</TableHead>
                             <TableHead className="text-right">Keluar</TableHead>
@@ -414,7 +415,7 @@ export default function CashflowDashboard() {
                         {!loading && transactions.length === 0 && (
                             <TableRow>
                                 <TableCell
-                                    colSpan={8}
+                                    colSpan={9}
                                     className="text-muted-foreground text-center"
                                 >
                                     Belum ada transaksi pada periode ini.
@@ -439,6 +440,16 @@ export default function CashflowDashboard() {
                                 <TableCell>
                                     {item.category ? (
                                         <Badge variant="secondary">{item.category}</Badge>
+                                    ) : (
+                                        '-'
+                                    )}
+                                </TableCell>
+                                <TableCell>
+                                    {item.student_name ? (
+                                        <span className="inline-flex items-center gap-1 rounded-sm bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                                            <Icon icon="mdi:account" className="text-xs" />
+                                            {item.student_name}
+                                        </span>
                                     ) : (
                                         '-'
                                     )}

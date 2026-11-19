@@ -196,8 +196,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
             // Authorization check
             const isAuthorized =
-                alwaysAllowed.includes(pathname) ||
-                rawMenu.some((item: any) => item.url === pathname);
+                alwaysAllowed.some(
+                    (route) => pathname === route || pathname.startsWith(`${route}/`),
+                ) ||
+                rawMenu.some((item: any) => {
+                    if (!item.url) return false;
+                    return pathname === item.url || pathname.startsWith(`${item.url}/`);
+                });
             if (!isAuthorized && pathname !== '/unauthorized') {
                 router.push('/unauthorized');
             }
