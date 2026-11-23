@@ -5,9 +5,20 @@ import { Button } from '@/components/ui/button';
 
 import { useLandingSection, useIsSectionActive } from './landing-content';
 
+function sanitizeWaNumber(phone?: string): string {
+    if (!phone) return '6281806701325';
+    let clean = phone.replace(/[^0-9]/g, '');
+    if (clean.startsWith('0')) {
+        clean = '62' + clean.slice(1);
+    }
+    return clean || '6281806701325';
+}
+
 export default function Pricing() {
     const isActive = useIsSectionActive('pricing');
     const pricing = useLandingSection('pricing') as any;
+    const footer = useLandingSection('footer');
+    const enrollment = useLandingSection('enrollment');
 
     if (!isActive) return null;
 
@@ -18,6 +29,20 @@ export default function Pricing() {
     const subtitle =
         pricing?.subtitle ||
         'Tanpa biaya tersembunyi. Pilih paket, bayar bulanan, bisa berhenti kapan saja.';
+
+    const waNumber = sanitizeWaNumber(enrollment?.whatsapp || footer?.phone);
+    const brandName = footer?.brand || 'BANYAN';
+
+    const getPlanWaUrl = (plan: any) => {
+        const template = `Halo Admin ${brandName}, saya tertarik untuk mendaftar paket:
+
+*Paket:* ${plan.name}
+*Biaya:* ${plan.price}/bulan${plan.sessions ? `\n*Keterangan:* ${plan.sessions}` : ''}
+
+Mohon informasi lebih lanjut mengenai pendaftaran dan jadwal belajarnya. Terima kasih!`;
+
+        return `https://wa.me/${waNumber}?text=${encodeURIComponent(template)}`;
+    };
 
     return (
         <section className="bg-muted/40 py-20">
@@ -77,9 +102,18 @@ export default function Pricing() {
                             </ul>
                             <Button
                                 variant={plan.featured ? 'default' : 'outline'}
-                                className={plan.featured ? 'bg-brand-gradient shadow-brand' : ''}
+                                className={`gap-2 ${plan.featured ? 'bg-brand-gradient shadow-brand' : ''}`}
+                                nativeButton={false}
+                                render={
+                                    <a
+                                        href={getPlanWaUrl(plan)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    />
+                                }
                             >
-                                Daftar Paket Ini
+                                <Icon icon="mdi:whatsapp" className="text-lg" />
+                                <span>Daftar Paket Ini</span>
                             </Button>
                         </div>
                     ))}
