@@ -386,7 +386,7 @@ interface CustomThemeContextType {
     uploadLogo: (file: File) => Promise<string | null>;
     uploadFavicon: (file: File) => Promise<string | null>;
     applyPreset: (presetId: string) => void;
-    saveTheme: () => Promise<boolean>;
+    saveTheme: (overrideTheme?: AppThemeConfig) => Promise<boolean>;
     resetTheme: () => Promise<boolean>;
     presets: ThemePreset[];
 }
@@ -394,6 +394,32 @@ interface CustomThemeContextType {
 const CustomThemeContext = createContext<CustomThemeContextType | undefined>(undefined);
 
 const LOCAL_STORAGE_KEY = 'ems_active_theme_config';
+
+export function applyFavicon(faviconUrl?: string | null) {
+    if (typeof document === 'undefined') return;
+
+    // Remove all existing icon links so browser doesn't keep using old cached link
+    const existingLinks = document.querySelectorAll<HTMLLinkElement>(
+        "link[rel*='icon'], link[rel='shortcut icon'], link[rel='apple-touch-icon']",
+    );
+    existingLinks.forEach((el) => el.remove());
+
+    const hasCustom =
+        !!faviconUrl && faviconUrl.trim() !== '' && faviconUrl !== '-' && faviconUrl !== 'null';
+    const rawUrl = hasCustom ? faviconUrl! : '/favicon.ico';
+    const resolvedUrl = formatImageUrl(rawUrl);
+
+    if (!resolvedUrl) return;
+
+    // Cache-bust with timestamp so browsers reload the tab icon immediately
+    const separator = resolvedUrl.includes('?') ? '&' : '?';
+    const finalUrl = `${resolvedUrl}${separator}v=${Date.now()}`;
+
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.href = finalUrl;
+    document.head.appendChild(link);
+}
 
 function applyThemeToDocument(theme: AppThemeConfig) {
     if (typeof document === 'undefined') return;
@@ -493,16 +519,7 @@ function applyThemeToDocument(theme: AppThemeConfig) {
     root.dataset.shadowStyle = theme.shadowStyle || 'soft';
 
     // Apply Favicon
-    if (theme.logo?.faviconUrl) {
-        const fullFaviconUrl = formatImageUrl(theme.logo.faviconUrl);
-        let link: HTMLLinkElement | null = document.querySelector("link[rel*='icon']");
-        if (!link) {
-            link = document.createElement('link');
-            link.rel = 'shortcut icon';
-            document.head.appendChild(link);
-        }
-        link.href = fullFaviconUrl;
-    }
+    applyFavicon(theme.logo?.faviconUrl);
 }
 
 export function CustomThemeProvider({ children }: { children: React.ReactNode }) {
@@ -609,6 +626,7 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
                     ...logo,
                 },
             };
+            applyThemeToDocument(next);
             setIsDirty(true);
             return next;
         });
@@ -631,7 +649,42 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
 
                 if (response.data?.success && response.data?.data?.url) {
                     const url = response.data.data.url as string;
-                    updateLogo({ url, type: 'image_text' });
+                    const next: AppThemeConfig = {
+                        ...theme,
+                        logo: {
+                            ...(theme.logo ?? DEFAULT_LOGO),
+                            url,
+                            type: 'image_text',
+                        },
+                    };
+                    setThemeState(next);
+                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
+                    applyThemeToDocument(next);
+
+                    // Automatically save to backend
+                    try {
+                        const saveRes = await http.put('/theme', next);
+                        if (saveRes.data?.success) {
+                            const updated = saveRes.data.data;
+                            const merged = {
+                                ...DEFAULT_THEME,
+                                ...updated,
+                                logo: {
+                                    ...DEFAULT_LOGO,
+                                    ...(updated.logo ?? {}),
+                                },
+                            };
+                            setSavedTheme(merged);
+                            setThemeState(merged);
+                            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+                            applyThemeToDocument(merged);
+                            setIsDirty(false);
+                        }
+                    } catch (saveErr) {
+                        console.error('Auto-saving theme after logo upload failed:', saveErr);
+                        setIsDirty(true);
+                    }
+
                     return url;
                 }
                 return null;
@@ -642,7 +695,7 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
                 setIsUploadingLogo(false);
             }
         },
-        [updateLogo],
+        [theme],
     );
 
     const uploadFavicon = useCallback(
@@ -662,7 +715,41 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
 
                 if (response.data?.success && response.data?.data?.url) {
                     const url = response.data.data.url as string;
-                    updateLogo({ faviconUrl: url });
+                    const next: AppThemeConfig = {
+                        ...theme,
+                        logo: {
+                            ...(theme.logo ?? DEFAULT_LOGO),
+                            faviconUrl: url,
+                        },
+                    };
+                    setThemeState(next);
+                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
+                    applyThemeToDocument(next);
+
+                    // Automatically save to backend immediately so refresh or navigating away never loses the uploaded favicon!
+                    try {
+                        const saveRes = await http.put('/theme', next);
+                        if (saveRes.data?.success) {
+                            const updated = saveRes.data.data;
+                            const merged = {
+                                ...DEFAULT_THEME,
+                                ...updated,
+                                logo: {
+                                    ...DEFAULT_LOGO,
+                                    ...(updated.logo ?? {}),
+                                },
+                            };
+                            setSavedTheme(merged);
+                            setThemeState(merged);
+                            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+                            applyThemeToDocument(merged);
+                            setIsDirty(false);
+                        }
+                    } catch (saveErr) {
+                        console.error('Auto-saving theme after favicon upload failed:', saveErr);
+                        setIsDirty(true);
+                    }
+
                     return url;
                 }
                 return null;
@@ -673,7 +760,7 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
                 setIsUploadingFavicon(false);
             }
         },
-        [updateLogo],
+        [theme],
     );
 
     const applyPreset = useCallback((presetId: string) => {
@@ -695,37 +782,41 @@ export function CustomThemeProvider({ children }: { children: React.ReactNode })
         }
     }, []);
 
-    const saveTheme = useCallback(async (): Promise<boolean> => {
-        setIsSaving(true);
-        try {
-            const response = await http.put('/theme', theme);
-            if (response.data?.success) {
-                const updated = response.data.data;
-                const merged = {
-                    ...DEFAULT_THEME,
-                    ...updated,
-                    logo: {
-                        ...DEFAULT_LOGO,
-                        ...(updated.logo ?? {}),
-                    },
-                };
-                setSavedTheme(merged);
-                setThemeState(merged);
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
-                applyThemeToDocument(merged);
+    const saveTheme = useCallback(
+        async (overrideTheme?: AppThemeConfig): Promise<boolean> => {
+            setIsSaving(true);
+            const targetTheme = overrideTheme ?? theme;
+            try {
+                const response = await http.put('/theme', targetTheme);
+                if (response.data?.success) {
+                    const updated = response.data.data;
+                    const merged = {
+                        ...DEFAULT_THEME,
+                        ...updated,
+                        logo: {
+                            ...DEFAULT_LOGO,
+                            ...(updated.logo ?? {}),
+                        },
+                    };
+                    setSavedTheme(merged);
+                    setThemeState(merged);
+                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged));
+                    applyThemeToDocument(merged);
+                    setIsDirty(false);
+                    return true;
+                }
+                return false;
+            } catch (error) {
+                console.error('Failed to save theme to backend:', error);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(targetTheme));
                 setIsDirty(false);
-                return true;
+                return false;
+            } finally {
+                setIsSaving(false);
             }
-            return false;
-        } catch (error) {
-            console.error('Failed to save theme to backend:', error);
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(theme));
-            setIsDirty(false);
-            return false;
-        } finally {
-            setIsSaving(false);
-        }
-    }, [theme]);
+        },
+        [theme],
+    );
 
     const resetTheme = useCallback(async (): Promise<boolean> => {
         setIsSaving(true);

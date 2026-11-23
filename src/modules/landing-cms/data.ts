@@ -181,19 +181,19 @@ export const initialContent: LandingContent = {
                 id: 'slide-1',
                 title: 'Belajar hari ini, berprestasi esok hari',
                 desc: 'Bimbingan belajar berkualitas untuk jenjang SD, SMP, dan SMA dengan pengajar berpengalaman.',
-                image: '/assets/img/hero-bg.jpg',
+                image: '',
             },
             {
                 id: 'slide-2',
                 title: 'Kelas kecil, perhatian lebih',
                 desc: 'Setiap siswa mendapat pendampingan personal agar konsep benar-benar dipahami, bukan sekadar dihafal.',
-                image: '/assets/img/about.jpg',
+                image: '',
             },
             {
                 id: 'slide-3',
                 title: 'Raih nilai terbaikmu bersama kami',
                 desc: 'Program terstruktur, evaluasi rutin, dan laporan progres untuk orang tua.',
-                image: '/assets/img/course-1.jpg',
+                image: '',
             },
         ],
         stats: [

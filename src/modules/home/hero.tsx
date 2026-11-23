@@ -64,14 +64,16 @@ export default function Hero() {
 
     return (
         <section className="relative flex min-h-[85vh] items-center overflow-hidden bg-slate-950 text-white">
-            {slides.map((s, i) => (
-                <div
-                    key={i}
-                    className={`absolute inset-0 transition-opacity duration-1000 ${i === current ? 'opacity-100' : 'opacity-0'}`}
-                >
-                    <img src={s.img} alt="" className="h-full w-full object-cover opacity-30" />
-                </div>
-            ))}
+            {slides.map((s, i) =>
+                s.img ? (
+                    <div
+                        key={i}
+                        className={`absolute inset-0 transition-opacity duration-1000 ${i === current ? 'opacity-100' : 'opacity-0'}`}
+                    >
+                        <img src={s.img} alt="" className="h-full w-full object-cover opacity-30" />
+                    </div>
+                ) : null,
+            )}
             {/* Custom Adjustable Gradient Overlay */}
             <div className="absolute inset-0 pointer-events-none" style={gradientStyle} />
 

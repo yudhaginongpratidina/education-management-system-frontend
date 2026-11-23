@@ -26,6 +26,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldGroup, FieldLabel, FieldError } from '@/components/ui/field';
 
+import TeacherPhoto from '@/components/teacher-photo';
+
 const formSchema = z.object({
     full_name: z.string().min(1, 'Full name is required'),
     email: z.string().email('Invalid email address').optional(),
@@ -198,12 +200,19 @@ export default function TeacherForm({ type, slug, onSuccess }: TeacherFormProps)
 
                     <Field>
                         <FieldLabel htmlFor="photo">Foto</FieldLabel>
-                        <Input
-                            id="photo"
-                            type="file"
-                            className="h-10"
-                            onChange={(e) => setFile(e.target.files?.[0] || null)}
-                        />
+                        <div className="flex items-center gap-3">
+                            <TeacherPhoto
+                                slug={file ? URL.createObjectURL(file) : form.watch('photo')}
+                                className="size-12 rounded-full border border-border shrink-0"
+                            />
+                            <Input
+                                id="photo"
+                                type="file"
+                                accept="image/*"
+                                className="h-10 flex-1"
+                                onChange={(e) => setFile(e.target.files?.[0] || null)}
+                            />
+                        </div>
                     </Field>
 
                     <Controller

@@ -202,7 +202,7 @@ export default function Page() {
             <Table className="border">
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="hidden md:table-cell">Foto</TableHead>
+                        <TableHead className="w-16">Foto</TableHead>
                         <TableHead>Nama</TableHead>
                         <TableHead>Email</TableHead>
                         <TableHead>Posisi</TableHead>
@@ -215,7 +215,7 @@ export default function Page() {
                     {Array.isArray(teachers) &&
                         teachers.map((teacher: any) => (
                             <TableRow key={teacher.id}>
-                                <TableCell className="font-medium capitalize hidden md:table-cell">
+                                <TableCell className="font-medium">
                                     <TeacherPhoto slug={teacher.photo} />
                                 </TableCell>
                                 <TableCell className="font-medium capitalize">

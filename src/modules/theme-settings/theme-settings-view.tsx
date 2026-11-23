@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { useCustomTheme, THEME_PRESETS } from '@/lib/theme-context';
+import { useCustomTheme, THEME_PRESETS, type AppThemeConfig } from '@/lib/theme-context';
 import { FONT_OPTIONS, getFontConfig } from '@/lib/font-config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -159,9 +159,9 @@ export function ThemeSettingsView() {
         const url = await uploadFavicon(file);
         if (url) {
             toast.add({
-                title: 'Favicon Berhasil Diunggah',
+                title: 'Favicon Berhasil Diperbarui',
                 type: 'success',
-                description: 'Favicon baru siap digunakan.',
+                description: 'Favicon baru telah disimpan dan diterapkan ke seluruh aplikasi.',
             });
         } else {
             toast.add({
@@ -170,13 +170,29 @@ export function ThemeSettingsView() {
                 description: 'Terjadi kesalahan saat mengunggah file favicon ke server.',
             });
         }
+        if (faviconInputRef.current) {
+            faviconInputRef.current.value = '';
+        }
     };
 
-    const removeFavicon = () => {
+    const removeFavicon = async () => {
+        const next: AppThemeConfig = {
+            ...theme,
+            logo: {
+                ...(theme.logo ?? {}),
+                faviconUrl: '',
+            },
+        };
         updateLogo({ faviconUrl: '' });
         if (faviconInputRef.current) {
             faviconInputRef.current.value = '';
         }
+        await saveTheme(next);
+        toast.add({
+            title: 'Favicon Dihapus',
+            type: 'info',
+            description: 'Favicon telah dikembalikan ke standar bawaan sistem.',
+        });
     };
 
     const logo = theme.logo || {
@@ -1009,7 +1025,7 @@ export function ThemeSettingsView() {
                                     <input
                                         ref={faviconInputRef}
                                         type="file"
-                                        accept="image/x-icon,image/png,image/svg+xml,image/vnd.microsoft.icon"
+                                        accept="image/*,.ico,.png,.svg,.jpg,.jpeg,.webp"
                                         onChange={handleFaviconChange}
                                         className="hidden"
                                     />

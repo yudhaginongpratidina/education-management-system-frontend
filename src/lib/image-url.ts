@@ -38,6 +38,11 @@ export function formatImageUrl(url?: string | null): string {
         return `/storage/${trimmed}`;
     }
 
+    // Any relative filename or slug without leading slash
+    if (!trimmed.startsWith('/')) {
+        return `/storage/${trimmed}`;
+    }
+
     // Default return
-    return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return trimmed;
 }
