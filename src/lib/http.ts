@@ -1,8 +1,10 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { decodeJWT } from './decode-jwt';
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+
 export const http = axios.create({
-    baseURL: '',
+    baseURL: API_URL,
     timeout: 30000,
     withCredentials: true,
     headers: {
@@ -22,33 +24,7 @@ function logout() {
     }
 }
 
-let cachedApiUrl: string | null = null;
-
-async function getApiUrl() {
-    if (cachedApiUrl) return cachedApiUrl;
-
-    try {
-        const res = await fetch('/api/config');
-        if (!res.ok) {
-            throw new Error(`Failed to fetch API config: ${res.statusText}`);
-        }
-        const data = await res.json();
-        console.log('API config fetched:', data);
-        cachedApiUrl = data.apiUrl;
-        return cachedApiUrl;
-    } catch (e) {
-        console.error('Failed to fetch API config, falling back to default. Error:', e);
-        return 'http://localhost:4000';
-    }
-}
-
-http.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
-    if (typeof window !== 'undefined') {
-        const apiUrl = await getApiUrl();
-        // Convert string | null to string | undefined
-        config.baseURL = apiUrl || undefined;
-    }
-
+http.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     console.log('Requesting:', (config.baseURL || '') + (config.url || ''));
 
     if (typeof window === 'undefined') {
