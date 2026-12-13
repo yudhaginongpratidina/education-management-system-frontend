@@ -21,6 +21,14 @@ const nextConfig: NextConfig = {
                 hostname: 'localhost',
                 port: '4000',
             },
+            {
+                protocol: 'https',
+                hostname: '**',
+            },
+            {
+                protocol: 'http',
+                hostname: '**',
+            },
         ],
     },
     async rewrites() {
