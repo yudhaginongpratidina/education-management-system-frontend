@@ -398,26 +398,48 @@ const LOCAL_STORAGE_KEY = 'ems_active_theme_config';
 export function applyFavicon(faviconUrl?: string | null) {
     if (typeof document === 'undefined') return;
 
-    // Remove all existing icon links so browser doesn't keep using old cached link
+    const hasCustom =
+        !!faviconUrl && faviconUrl.trim() !== '' && faviconUrl !== '-' && faviconUrl !== 'null';
+
     const existingLinks = document.querySelectorAll<HTMLLinkElement>(
         "link[rel*='icon'], link[rel='shortcut icon'], link[rel='apple-touch-icon']",
     );
-    existingLinks.forEach((el) => el.remove());
 
-    const hasCustom =
-        !!faviconUrl && faviconUrl.trim() !== '' && faviconUrl !== '-' && faviconUrl !== 'null';
-    const rawUrl = hasCustom ? faviconUrl! : '/favicon.ico';
-    const resolvedUrl = formatImageUrl(rawUrl);
+    if (!hasCustom) {
+        // Restore any React/Next.js-managed icon links without removing them from the DOM
+        existingLinks.forEach((el) => {
+            if (el.dataset.customFavicon === 'true') {
+                el.remove();
+            } else if (el.dataset.originalHref) {
+                el.href = el.dataset.originalHref;
+            }
+        });
+        return;
+    }
 
+    const resolvedUrl = formatImageUrl(faviconUrl!);
     if (!resolvedUrl) return;
 
     // Cache-bust with timestamp so browsers reload the tab icon immediately
     const separator = resolvedUrl.includes('?') ? '&' : '?';
     const finalUrl = `${resolvedUrl}${separator}v=${Date.now()}`;
 
+    if (existingLinks.length > 0) {
+        // Update href in-place instead of removing Next.js-managed <link> nodes,
+        // otherwise React throws "Cannot read properties of null (reading 'removeChild')" on navigation.
+        existingLinks.forEach((el) => {
+            if (!el.dataset.originalHref) {
+                el.dataset.originalHref = el.href;
+            }
+            el.href = finalUrl;
+        });
+        return;
+    }
+
     const link = document.createElement('link');
     link.rel = 'icon';
     link.href = finalUrl;
+    link.dataset.customFavicon = 'true';
     document.head.appendChild(link);
 }
 
