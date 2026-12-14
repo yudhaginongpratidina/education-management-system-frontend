@@ -19,7 +19,13 @@ export default function CoursesList() {
             ? raw.subtitle
             : 'Setiap program punya target, durasi, dan fokus materi yang berbeda. Pilih sesuai kebutuhan anak.';
     const courses = (
-        isObj && Array.isArray(raw.courses) ? raw.courses : Array.isArray(raw) ? raw : []
+        isObj && Array.isArray(raw.items)
+            ? raw.items
+            : isObj && Array.isArray(raw.courses)
+              ? raw.courses
+              : Array.isArray(raw)
+                ? raw
+                : []
     ).filter((program: any) => program.published !== false);
 
     return (

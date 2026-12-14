@@ -162,7 +162,7 @@ const overviewRows: {
         label: 'Program Belajar',
         description: 'Daftar program',
         count: (c) =>
-            `${Array.isArray(c.programs) ? c.programs.length : (c.programs?.courses?.length ?? 0)} program`,
+            `${Array.isArray(c.programs) ? c.programs.length : (c.programs?.items?.length ?? c.programs?.courses?.length ?? 0)} program`,
     },
     {
         key: 'method',
